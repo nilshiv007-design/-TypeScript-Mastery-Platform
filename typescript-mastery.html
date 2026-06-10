@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeScript Mastery Platform</title>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS — TypeScript indigo/violet theme
+   ═══════════════════════════════════════════ */
+:root {
+  --ts-blue: #3178c6;
+  --ts-blue-light: #5ba3f5;
+  --violet: #7c3aed;
+  --violet-light: #a78bfa;
+  --accent: #10b981;
+  --accent-warn: #f59e0b;
+  --accent-err: #ef4444;
+
+  /* Dark theme (default) */
+  --bg-0: #0d1117;
+  --bg-1: #161b22;
+  --bg-2: #21262d;
+  --bg-3: #30363d;
+  --border: #30363d;
+  --text-0: #e6edf3;
+  --text-1: #8b949e;
+  --text-2: #6e7681;
+  --code-bg: #0d1117;
+  --code-border: #30363d;
+  --sidebar-w: 280px;
+  --header-h: 60px;
+  --radius: 8px;
+  --font-code: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --transition: 0.2s ease;
+}
+[data-theme="light"] {
+  --bg-0: #f6f8fa;
+  --bg-1: #ffffff;
+  --bg-2: #f0f3f8;
+  --bg-3: #e1e7ef;
+  --border: #d0d7de;
+  --text-0: #1f2328;
+  --text-1: #57606a;
+  --text-2: #8c959f;
+  --code-bg: #f6f8fa;
+  --code-border: #d0d7de;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-0);
+  color: var(--text-0);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+a { color: var(--ts-blue-light); text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+p { margin: 0.75rem 0; }
+h1,h2,h3,h4,h5 { line-height: 1.3; font-weight: 600; }
+h4 { font-size: 1rem; color: var(--ts-blue-light); margin: 1.2rem 0 0.5rem; }
+code { font-family: var(--font-code); font-size: 0.88em; background: var(--bg-3); padding: 0.15em 0.4em; border-radius: 4px; }
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════ */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── Header ── */
+#header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-h);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+  box-shadow: var(--shadow);
+}
+#logo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 1.1rem; white-space: nowrap;
+}
+#logo .ts-badge {
+  background: var(--ts-blue);
+  color: white;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+#header-spacer { flex: 1; }
+
+/* Search */
+#search-wrap {
+  position: relative;
+  flex: 0 1 320px;
+}
+#search-input {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-0);
+  padding: 6px 14px 6px 36px;
+  font-size: 0.875rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+#search-input:focus { border-color: var(--ts-blue); box-shadow: 0 0 0 3px rgba(49,120,198,0.15); }
+#search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-2); font-size: 0.9rem; pointer-events: none;
+}
+#search-results {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 320px; overflow-y: auto;
+  z-index: 200;
+  box-shadow: var(--shadow);
+  display: none;
+}
+#search-results.visible { display: block; }
+.search-result-item {
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: var(--bg-2); }
+.search-result-item .result-module { color: var(--text-2); font-size: 0.75rem; }
+
+/* Header buttons */
+.hdr-btn {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  color: var(--text-0);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+  transition: background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+.hdr-btn:hover { background: var(--bg-3); border-color: var(--ts-blue); }
+.hdr-btn.active { background: var(--ts-blue); border-color: var(--ts-blue); color: white; }
+#sidebar-toggle { display: none; }
+
+/* Language indicator pill */
+#lang-pill {
+  background: linear-gradient(135deg, var(--violet), var(--ts-blue));
+  color: white;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  position: fixed; left: 0; top: var(--header-h); bottom: 0; z-index: 50;
+  width: var(--sidebar-w);
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  transition: transform var(--transition);
+}
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-track { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.sidebar-section { padding: 12px 0; }
+.sidebar-section-title {
+  padding: 4px 16px 8px;
+  font-size: 0.68rem; font-weight: 700;
+  color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.nav-module { border-bottom: 1px solid var(--border); }
+.nav-module-btn {
+  width: 100%; background: none; border: none;
+  color: var(--text-0);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.875rem; font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.nav-module-btn:hover { background: var(--bg-2); }
+.nav-module-btn .mod-icon { font-size: 1rem; width: 22px; }
+.nav-module-btn .mod-chevron { margin-left: auto; font-size: 0.75rem; color: var(--text-2); transition: transform 0.2s; }
+.nav-module-btn.open .mod-chevron { transform: rotate(90deg); }
+.nav-module-btn.completed .mod-icon::after { content: " ✓"; color: var(--accent); font-size: 0.7rem; }
+
+.nav-topics { display: none; background: var(--bg-0); }
+.nav-topics.open { display: block; }
+.nav-topic-btn {
+  width: 100%; background: none; border: none;
+  color: var(--text-1);
+  padding: 7px 16px 7px 48px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.82rem;
+  text-align: left; cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.nav-topic-btn:hover { background: var(--bg-2); color: var(--text-0); }
+.nav-topic-btn.active { color: var(--ts-blue-light); background: rgba(49,120,198,0.1); border-right: 2px solid var(--ts-blue); }
+.nav-topic-btn.done::before { content: "✓ "; color: var(--accent); font-size: 0.75rem; }
+
+/* Progress bar in sidebar */
+.sidebar-progress {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.78rem; color: var(--text-1); margin-bottom: 6px;
+}
+.progress-bar-wrap {
+  background: var(--bg-3);
+  border-radius: 4px; height: 6px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ts-blue), var(--violet));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ── Main content ── */
+#main {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  min-height: calc(100vh - var(--header-h));
+  transition: margin-left var(--transition);
+}
+#content-area { padding: 32px; max-width: 1000px; }
+
+/* ── Dashboard / Home view ── */
+#dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.stat-card .stat-val {
+  font-size: 2rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--ts-blue-light), var(--violet-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card .stat-label { font-size: 0.82rem; color: var(--text-1); }
+.stat-card .stat-icon { font-size: 1.5rem; }
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.module-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  position: relative; overflow: hidden;
+}
+.module-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--ts-blue), var(--violet));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.module-card:hover { border-color: var(--ts-blue); transform: translateY(-2px); box-shadow: var(--shadow); }
+.module-card:hover::before { opacity: 1; }
+.module-card .card-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.module-card .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.module-card .card-sub { font-size: 0.75rem; color: var(--text-1); }
+.module-card .card-progress { margin-top: 10px; }
+
+/* ── Topic view ── */
+#topic-view { display: none; }
+.topic-header {
+  display: flex; align-items: flex-start; gap: 16px;
+  margin-bottom: 28px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.topic-header-text h1 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 6px; }
+.topic-header-text .topic-breadcrumb {
+  font-size: 0.8rem; color: var(--text-2);
+  display: flex; align-items: center; gap: 6px;
+}
+.breadcrumb-sep { color: var(--text-2); }
+.topic-actions { display: flex; gap: 10px; margin-left: auto; flex-shrink: 0; }
+
+/* Section card */
+.section-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.section-header {
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+  transition: background var(--transition);
+  user-select: none;
+}
+.section-header:hover { background: var(--bg-2); }
+.section-header-left { display: flex; align-items: center; gap: 12px; }
+.section-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.badge-theory { background: rgba(49,120,198,0.15); color: var(--ts-blue-light); }
+.badge-code { background: rgba(124,58,237,0.15); color: var(--violet-light); }
+.badge-exercise { background: rgba(16,185,129,0.15); color: var(--accent); }
+.badge-interview { background: rgba(245,158,11,0.15); color: var(--accent-warn); }
+.section-title { font-weight: 600; font-size: 0.95rem; }
+.section-toggle { color: var(--text-2); font-size: 0.85rem; transition: transform 0.2s; }
+.section-toggle.open { transform: rotate(180deg); }
+.section-body { padding: 20px; border-top: 1px solid var(--border); }
+.section-body.collapsed { display: none; }
+
+/* ── Code blocks ── */
+.code-block-wrap {
+  margin: 12px 0;
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--code-border);
+  font-size: 0.78rem;
+}
+.code-block-title { color: var(--text-1); font-family: var(--font-code); }
+.code-tabs { display: flex; gap: 4px; }
+.code-tab {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-1);
+  padding: 3px 10px; border-radius: 4px;
+  font-size: 0.72rem; font-family: var(--font-code);
+  transition: background var(--transition), color var(--transition);
+}
+.code-tab.active { background: var(--ts-blue); border-color: var(--ts-blue); color: white; }
+.code-tab:hover:not(.active) { background: var(--bg-3); color: var(--text-0); }
+.copy-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-2);
+  padding: 3px 10px; border-radius: 4px;
+  font-size: 0.72rem;
+  transition: all var(--transition);
+}
+.copy-btn:hover { background: var(--bg-3); color: var(--text-0); border-color: var(--text-1); }
+.copy-btn.copied { background: var(--accent); border-color: var(--accent); color: white; }
+pre {
+  background: var(--code-bg);
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Syntax highlighting */
+.kw { color: #ff7b72; }
+.ty { color: #79c0ff; }
+.str { color: #a5d6ff; }
+.num { color: #f2cc60; }
+.cm { color: #8b949e; font-style: italic; }
+.fn { color: #d2a8ff; }
+.op { color: #ff7b72; }
+.ok { color: #3fb950; }
+.err { color: #ff7b72; }
+.prop { color: #79c0ff; }
+
+[data-theme="light"] .kw { color: #cf222e; }
+[data-theme="light"] .ty { color: #0550ae; }
+[data-theme="light"] .str { color: #0a3069; }
+[data-theme="light"] .num { color: #953800; }
+[data-theme="light"] .cm { color: #6e7781; }
+[data-theme="light"] .fn { color: #8250df; }
+[data-theme="light"] .op { color: #cf222e; }
+[data-theme="light"] .ok { color: #1a7f37; }
+[data-theme="light"] .err { color: #cf222e; }
+[data-theme="light"] .prop { color: #0550ae; }
+
+/* ── Exercises ── */
+.exercise-item {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.exercise-q { font-weight: 500; margin-bottom: 12px; }
+.exercise-q-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  background: var(--ts-blue); color: white;
+  border-radius: 50%; font-size: 0.78rem; font-weight: 700;
+  margin-right: 8px;
+}
+.show-solution-btn {
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--text-1);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  width: 100%;
+  transition: all var(--transition);
+  margin-top: 8px;
+}
+.show-solution-btn:hover { border-color: var(--accent); color: var(--accent); }
+.solution-block {
+  display: none;
+  margin-top: 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.solution-block.visible { display: block; }
+.solution-label {
+  background: rgba(16,185,129,0.1);
+  color: var(--accent);
+  padding: 6px 14px;
+  font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* ── Interview Q&A ── */
+.interview-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px; overflow: hidden;
+}
+.interview-q {
+  padding: 13px 16px;
+  cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--bg-2);
+  font-weight: 500; font-size: 0.9rem;
+  transition: background var(--transition);
+}
+.interview-q:hover { background: var(--bg-3); }
+.interview-q-badge {
+  background: var(--accent-warn); color: white;
+  font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+  white-space: nowrap; margin-top: 2px;
+}
+.interview-a {
+  padding: 0 16px;
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s;
+  border-top: 0 solid var(--border);
+  font-size: 0.88rem; color: var(--text-1);
+}
+.interview-a.open {
+  max-height: 400px;
+  padding: 14px 16px;
+  border-top-width: 1px;
+}
+
+/* ── MCQ Quiz ── */
+#quiz-view { display: none; }
+.quiz-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.quiz-controls {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.quiz-filter-btn {
+  background: var(--bg-2); border: 1px solid var(--border);
+  color: var(--text-1);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 0.8rem;
+  transition: all var(--transition);
+}
+.quiz-filter-btn.active { background: var(--ts-blue); border-color: var(--ts-blue); color: white; }
+.quiz-filter-btn:hover:not(.active) { border-color: var(--ts-blue); color: var(--text-0); }
+.quiz-score-bar {
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  display: flex; align-items: center; gap: 20px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+.quiz-score-item { display: flex; flex-direction: column; gap: 3px; }
+.quiz-score-val { font-size: 1.4rem; font-weight: 700; }
+.quiz-score-val.correct { color: var(--accent); }
+.quiz-score-val.wrong { color: var(--accent-err); }
+.quiz-score-val.total { color: var(--ts-blue-light); }
+.quiz-score-label { font-size: 0.72rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; }
+.mcq-item {
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  margin-bottom: 16px;
+  transition: border-color var(--transition);
+}
+.mcq-q { font-weight: 600; margin-bottom: 14px; font-size: 0.95rem; }
+.mcq-q-num { color: var(--text-2); font-weight: 400; margin-right: 6px; }
+.mcq-options { display: flex; flex-direction: column; gap: 8px; }
+.mcq-option {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer;
+  font-size: 0.875rem;
+  transition: all var(--transition);
+}
+.mcq-option:hover:not(.disabled) { border-color: var(--ts-blue); background: rgba(49,120,198,0.08); }
+.mcq-option.selected-correct { background: rgba(16,185,129,0.12); border-color: var(--accent); color: var(--accent); }
+.mcq-option.selected-wrong { background: rgba(239,68,68,0.12); border-color: var(--accent-err); color: var(--accent-err); }
+.mcq-option.show-correct { background: rgba(16,185,129,0.08); border-color: var(--accent); }
+.mcq-option.disabled { pointer-events: none; }
+.option-letter {
+  width: 22px; height: 22px; flex-shrink: 0;
+  border-radius: 50%; border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; font-family: var(--font-code);
+}
+.mcq-explanation {
+  display: none; margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(49,120,198,0.06);
+  border-left: 3px solid var(--ts-blue);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.85rem; color: var(--text-1);
+}
+.mcq-explanation.visible { display: block; }
+.mcq-level-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  margin-left: 8px; vertical-align: middle;
+}
+.level-beginner { background: rgba(16,185,129,0.15); color: var(--accent); }
+.level-intermediate { background: rgba(245,158,11,0.15); color: var(--accent-warn); }
+.level-advanced { background: rgba(239,68,68,0.15); color: var(--accent-err); }
+
+/* ── Comparison Table ── */
+.comparison-table {
+  width: 100%; border-collapse: collapse; font-size: 0.875rem;
+  margin: 14px 0;
+}
+.comparison-table th {
+  background: var(--bg-3); padding: 10px 14px;
+  text-align: left; font-weight: 600;
+  border: 1px solid var(--border);
+}
+.comparison-table td {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  color: var(--text-1);
+}
+.comparison-table tr:nth-child(even) td { background: var(--bg-2); }
+
+/* ── Roadmap view ── */
+#roadmap-view { display: none; }
+.roadmap-path {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 0; max-width: 700px;
+}
+.roadmap-node {
+  background: var(--bg-1); border: 2px solid var(--border);
+  border-radius: 12px; padding: 20px 24px;
+  width: 100%; position: relative;
+  transition: border-color var(--transition), transform var(--transition);
+}
+.roadmap-node:hover { border-color: var(--ts-blue); transform: translateX(4px); }
+.roadmap-node.beginner { border-left: 4px solid var(--accent); }
+.roadmap-node.intermediate { border-left: 4px solid var(--ts-blue); }
+.roadmap-node.advanced { border-left: 4px solid var(--violet); }
+.roadmap-node.expert { border-left: 4px solid var(--accent-warn); }
+.roadmap-node.enterprise { border-left: 4px solid var(--accent-err); }
+.roadmap-arrow {
+  width: 2px; height: 40px; background: var(--border);
+  margin-left: 36px; position: relative;
+}
+.roadmap-arrow::after {
+  content: '▼'; position: absolute;
+  bottom: -8px; left: 50%; transform: translateX(-50%);
+  color: var(--text-2); font-size: 0.75rem;
+}
+.roadmap-level {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 6px;
+}
+.roadmap-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+.roadmap-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.skill-tag {
+  background: var(--bg-3); color: var(--text-1);
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.75rem; font-family: var(--font-code);
+}
+
+/* ── Playground ── */
+#playground-view { display: none; }
+.playground-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.playground-panel {
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.playground-panel-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem; font-weight: 600;
+}
+.playground-panel textarea {
+  width: 100%; background: var(--code-bg); color: var(--text-0);
+  border: none; padding: 16px; resize: vertical;
+  font-family: var(--font-code); font-size: 0.84rem;
+  line-height: 1.7; min-height: 300px; outline: none;
+}
+.playground-output {
+  padding: 16px; font-family: var(--font-code); font-size: 0.84rem;
+  min-height: 300px; white-space: pre-wrap; color: var(--text-1);
+  line-height: 1.7;
+}
+.playground-output .out-ok { color: var(--accent); }
+.playground-output .out-err { color: var(--accent-err); }
+.run-btn {
+  background: linear-gradient(135deg, var(--ts-blue), var(--violet));
+  color: white; border: none;
+  padding: 9px 22px; border-radius: var(--radius);
+  font-weight: 600; font-size: 0.875rem;
+  transition: opacity var(--transition), transform var(--transition);
+}
+.run-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ── Dashboard (stats) view ── */
+#stats-view { display: none; }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin-bottom: 28px;
+}
+.big-stat {
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px;
+  text-align: center;
+}
+.big-stat-val {
+  font-size: 2.6rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--ts-blue-light), var(--violet-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.big-stat-label { font-size: 0.82rem; color: var(--text-1); margin-top: 4px; }
+
+/* ── Complete topic button ── */
+.complete-btn {
+  background: none; border: 1.5px solid var(--accent);
+  color: var(--accent); padding: 9px 20px;
+  border-radius: var(--radius); font-weight: 600; font-size: 0.875rem;
+  transition: all var(--transition);
+}
+.complete-btn:hover { background: rgba(16,185,129,0.1); }
+.complete-btn.done {
+  background: var(--accent); color: white;
+  border-color: var(--accent);
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg-1); border: 1px solid var(--border);
+  color: var(--text-0); padding: 12px 20px;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  font-size: 0.875rem;
+  transform: translateY(80px); opacity: 0;
+  transition: transform 0.3s, opacity 0.3s;
+  z-index: 999;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  #sidebar {
+    transform: translateX(-280px);
+    width: 280px;
+    z-index: 200;
+    box-shadow: var(--shadow);
+  }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0 !important; }
+  #sidebar-toggle { display: flex; }
+  #content-area { padding: 16px; }
+  .playground-grid { grid-template-columns: 1fr; }
+  #search-wrap { flex: 0 1 180px; }
+  .topic-header { flex-direction: column; }
+  .topic-actions { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .quiz-score-bar { flex-direction: column; gap: 12px; }
+  #dashboard { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ HEADER ═══ -->
+<header id="header">
+  <button class="hdr-btn" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <div id="logo">
+    <span class="ts-badge">TS</span>
+    <span>Mastery</span>
+  </div>
+
+  <div id="search-wrap">
+    <span id="search-icon">🔍</span>
+    <input id="search-input" type="text" placeholder="Search topics…" autocomplete="off" oninput="handleSearch(this.value)" onfocus="showSearchDropdown()" onblur="setTimeout(hideSearchDropdown, 200)">
+    <div id="search-results"></div>
+  </div>
+
+  <div id="header-spacer"></div>
+
+  <!-- Language buttons -->
+  <button class="hdr-btn active" id="btn-lang-en" onclick="setLang('en')">🇬🇧 English</button>
+  <button class="hdr-btn" id="btn-lang-hi" onclick="setLang('hi')">🇮🇳 Hinglish</button>
+  <span id="lang-pill">EN</span>
+
+  <!-- Theme toggle -->
+  <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+
+  <!-- Nav buttons -->
+  <button class="hdr-btn" onclick="showView('home')">🏠</button>
+  <button class="hdr-btn" onclick="showView('quiz')">📝 Quiz</button>
+  <button class="hdr-btn" onclick="showView('roadmap')">🗺️</button>
+  <button class="hdr-btn" onclick="showView('stats')">📊</button>
+</header>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Progress</div>
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-label">
+        <span id="progress-text">0 / 0 topics</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Modules</div>
+    <div id="sidebar-modules"></div>
+  </div>
+  <div class="sidebar-section">
+    <button class="hdr-btn" style="margin:8px 16px;width:calc(100% - 32px);" onclick="showView('quiz')">📝 MCQ Practice</button>
+    <button class="hdr-btn" style="margin:4px 16px 8px;width:calc(100% - 32px);" onclick="showView('playground')">⚡ Playground</button>
+    <button class="hdr-btn" style="margin:4px 16px 8px;width:calc(100% - 32px);" onclick="showView('roadmap')">🗺️ Roadmap</button>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main id="main">
+  <div id="content-area">
+
+    <!-- ── HOME VIEW ── -->
+    <div id="home-view">
+      <div id="dashboard">
+        <div class="stat-card">
+          <span class="stat-icon">📚</span>
+          <span class="stat-val" id="stat-modules">5</span>
+          <span class="stat-label">Modules (Modules 1–5 live)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <span class="stat-val" id="stat-done">0</span>
+          <span class="stat-label">Topics Completed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🎯</span>
+          <span class="stat-val" id="stat-quiz">0</span>
+          <span class="stat-label">Quiz Score</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🔥</span>
+          <span class="stat-val" id="stat-streak">0</span>
+          <span class="stat-label">Day Streak</span>
+        </div>
+      </div>
+      <h2 style="margin-bottom:16px;font-size:1.1rem;color:var(--text-1)">Choose a Module</h2>
+      <div class="home-grid" id="module-grid"></div>
+    </div>
+
+    <!-- ── TOPIC VIEW ── -->
+    <div id="topic-view">
+      <div class="topic-header">
+        <div class="topic-header-text">
+          <div class="topic-breadcrumb">
+            <span id="topic-mod-name" style="cursor:pointer;color:var(--ts-blue-light)" onclick="showView('home')"></span>
+            <span class="breadcrumb-sep">›</span>
+            <span id="topic-title-crumb"></span>
+          </div>
+          <h1 id="topic-main-title"></h1>
+        </div>
+        <div class="topic-actions">
+          <button class="complete-btn" id="complete-btn" onclick="toggleComplete()">Mark Complete</button>
+          <button class="hdr-btn" onclick="navigateTopic(-1)">← Prev</button>
+          <button class="hdr-btn" onclick="navigateTopic(1)">Next →</button>
+        </div>
+      </div>
+      <div id="topic-content"></div>
+    </div>
+
+    <!-- ── QUIZ VIEW ── -->
+    <div id="quiz-view">
+      <div class="quiz-header">
+        <h2>📝 MCQ Practice</h2>
+        <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="hdr-btn" onclick="resetQuiz()">🔄 Reset</button>
+          <button class="hdr-btn" onclick="shuffleQuiz()">🔀 Shuffle</button>
+        </div>
+      </div>
+
+      <div class="quiz-controls">
+        <button class="quiz-filter-btn active" onclick="filterQuiz('all',this)">All (50)</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz('beginner',this)">🟢 Beginner</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz('intermediate',this)">🟡 Intermediate</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz('advanced',this)">🔴 Advanced</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz(1,this)">Module 1</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz(2,this)">Module 2</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz(3,this)">Module 3</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz(4,this)">Module 4</button>
+        <button class="quiz-filter-btn" onclick="filterQuiz(5,this)">Module 5</button>
+      </div>
+
+      <div class="quiz-score-bar">
+        <div class="quiz-score-item"><span class="quiz-score-val correct" id="qs-correct">0</span><span class="quiz-score-label">Correct</span></div>
+        <div class="quiz-score-item"><span class="quiz-score-val wrong" id="qs-wrong">0</span><span class="quiz-score-label">Wrong</span></div>
+        <div class="quiz-score-item"><span class="quiz-score-val total" id="qs-total">0</span><span class="quiz-score-label">Answered</span></div>
+        <div class="quiz-score-item">
+          <span class="quiz-score-val" id="qs-pct" style="color:var(--violet-light)">—</span>
+          <span class="quiz-score-label">Accuracy</span>
+        </div>
+        <div style="margin-left:auto;">
+          <div class="progress-bar-wrap" style="width:160px">
+            <div class="progress-bar-fill" id="quiz-progress-fill" style="width:0%"></div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-2);margin-top:4px;text-align:right" id="quiz-progress-label">0 of 50</div>
+        </div>
+      </div>
+
+      <div id="quiz-list"></div>
+    </div>
+
+    <!-- ── PLAYGROUND VIEW ── -->
+    <div id="playground-view">
+      <h2 style="margin-bottom:20px">⚡ TypeScript Playground</h2>
+      <p style="color:var(--text-1);margin-bottom:16px;font-size:0.9rem">Write TypeScript below. The output panel shows a simplified simulation — for full compilation, use <a href="https://www.typescriptlang.org/play" target="_blank">typescriptlang.org/play</a>.</p>
+
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="run-btn" onclick="runPlayground()">▶ Run</button>
+        <button class="hdr-btn" onclick="clearPlayground()">🗑 Clear</button>
+        <button class="hdr-btn" onclick="copyPlayground()">📋 Copy Code</button>
+        <select id="snippet-select" onchange="loadSnippet(this.value)" style="background:var(--bg-2);border:1px solid var(--border);color:var(--text-0);padding:6px 12px;border-radius:var(--radius);font-size:0.82rem;">
+          <option value="">Load Example Snippet…</option>
+          <option value="greet">1. Hello TypeScript</option>
+          <option value="interface">2. Interface & Types</option>
+          <option value="generic">3. Generic Function</option>
+          <option value="class">4. Class & OOP</option>
+          <option value="tuple">5. Tuples</option>
+          <option value="narrowing">6. Type Narrowing</option>
+        </select>
+      </div>
+
+      <div class="playground-grid">
+        <div class="playground-panel">
+          <div class="playground-panel-header">
+            <span class="ts-badge" style="font-size:0.65rem;padding:2px 6px;">TS</span>
+            TypeScript Input
+          </div>
+          <textarea id="playground-input" spellcheck="false" placeholder="// Write TypeScript here…
+const greet = (name: string): string => {
+  return \`Hello, \${name}!\`;
+};
+console.log(greet('TypeScript'));"></textarea>
+        </div>
+        <div class="playground-panel">
+          <div class="playground-panel-header">
+            <span style="background:#f7df1e;color:#000;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:3px;">JS</span>
+            Output
+          </div>
+          <div class="playground-output" id="playground-output">Click ▶ Run to see output…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROADMAP VIEW ── -->
+    <div id="roadmap-view">
+      <h2 style="margin-bottom:8px">🗺️ TypeScript Learning Roadmap</h2>
+      <p style="color:var(--text-1);margin-bottom:28px;font-size:0.9rem">Your path from zero to Enterprise TypeScript Developer.</p>
+      <div class="roadmap-path" id="roadmap-path"></div>
+    </div>
+
+    <!-- ── STATS VIEW ── -->
+    <div id="stats-view">
+      <h2 style="margin-bottom:24px">📊 Learning Dashboard</h2>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:24px;">
+        <h3 style="margin-bottom:16px;font-size:1rem">Topic Completion</h3>
+        <div id="topic-completion-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</main>
+
+</div><!-- /app -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════ -->
+<script>
+const CONTENT = {
+  modules: [
+    // ─── MODULE 1: INTRODUCTION ───────────────────────────────────────────────
+    {
+      id: 1,
+      title: { en: "Introduction to TypeScript", hi: "TypeScript ka Introduction" },
+      icon: "🚀",
+      topics: [
+        {
+          id: "1.1",
+          title: { en: "What is TypeScript?", hi: "TypeScript kya hai?" },
+          theory: {
+            en: `<p>TypeScript is a <strong>strongly typed, compiled superset of JavaScript</strong> developed and maintained by Microsoft. Every valid JavaScript file is also valid TypeScript — TypeScript simply adds an optional, powerful type layer on top.</p>
+<p>When you write TypeScript code, the TypeScript compiler (<code>tsc</code>) converts it to plain JavaScript that can run in any browser or Node.js environment. This compilation step is where TypeScript catches type errors <em>before</em> your code ever runs.</p>
+<h4>Key Characteristics</h4>
+<ul>
+  <li><strong>Static Typing</strong> — Types are checked at compile time, not at runtime.</li>
+  <li><strong>Superset of JS</strong> — All JavaScript is valid TypeScript. You migrate gradually.</li>
+  <li><strong>Open Source</strong> — Developed by Microsoft, huge community backing.</li>
+  <li><strong>Tooling</strong> — World-class IDE support, autocompletion, and refactoring.</li>
+</ul>`,
+            hi: `<p>TypeScript ek <strong>strongly typed, compiled superset of JavaScript</strong> hai jo Microsoft ne banaya hai. Har valid JavaScript file, TypeScript mein bhi valid hoti hai — TypeScript sirf ek optional, powerful type layer add karta hai uske upar.</p>
+<p>Jab aap TypeScript code likhte ho, TypeScript compiler (<code>tsc</code>) use plain JavaScript mein convert kar deta hai jo kisi bhi browser ya Node.js environment mein run ho sake. Yahi compilation step hai jahan TypeScript type errors pakad leta hai — <em>code run hone se pehle</em>.</p>
+<h4>Key Characteristics</h4>
+<ul>
+  <li><strong>Static Typing</strong> — Types compile time pe check hote hain, runtime pe nahi.</li>
+  <li><strong>Superset of JS</strong> — Sabhi JavaScript, TypeScript mein valid hai. Gradually migrate kar sakte ho.</li>
+  <li><strong>Open Source</strong> — Microsoft ne banaya, badi community hai.</li>
+  <li><strong>Tooling</strong> — IDE support, autocompletion, aur refactoring world-class hai.</li>
+</ul>`
+          },
+          code: [
+            {
+              title: "Your first TypeScript snippet",
+              ts: `// JavaScript — no types, error at runtime
+function greet(name) {
+  return "Hello, " + name.toUpperCase();
+}
+greet(42); // 💥 Runtime crash!
+
+// TypeScript — error caught at compile time
+function greetTS(name: string): string {
+  return "Hello, " + name.toUpperCase();
+}
+greetTS(42); // ❌ Compile error: Argument of type 'number'
+             //    is not assignable to parameter of type 'string'
+greetTS("Alice"); // ✅ "Hello, ALICE"`,
+              js: `function greetTS(name) {
+  return "Hello, " + name.toUpperCase();
+}
+// TypeScript compiles away the types — clean JS output`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a TypeScript function `square(n: number): number` that returns the square of a number.",
+              hi: "Ek TypeScript function `square(n: number): number` likho jo number ka square return kare.",
+              solution: `function square(n: number): number {\n  return n * n;\n}\nconsole.log(square(5)); // 25`
+            },
+            {
+              en: "Declare a variable `userName` of type `string` and assign your name to it.",
+              hi: "Ek variable `userName` type `string` ka declare karo aur apna naam assign karo.",
+              solution: `const userName: string = "Rahul";\nconsole.log(userName); // Rahul`
+            }
+          ],
+          interview: [
+            { q: { en: "What is TypeScript and how does it differ from JavaScript?", hi: "TypeScript kya hai aur JavaScript se kaise alag hai?" }, a: { en: "TypeScript is a statically typed superset of JavaScript that compiles to plain JavaScript. The main difference is that TypeScript catches type errors at compile time while JavaScript only throws errors at runtime. TypeScript also adds features like interfaces, generics, enums, and decorators.", hi: "TypeScript ek statically typed superset of JavaScript hai jo plain JavaScript mein compile hota hai. Main difference ye hai ki TypeScript type errors compile time pe pakadta hai jabki JavaScript sirf runtime pe errors throw karta hai. TypeScript interfaces, generics, enums, aur decorators jaisi features bhi add karta hai." } },
+            { q: { en: "Is TypeScript a replacement for JavaScript?", hi: "Kya TypeScript, JavaScript ka replacement hai?" }, a: { en: "No. TypeScript compiles to JavaScript. The browser or Node.js still runs JavaScript. TypeScript is a development-time tool that makes your code safer and more maintainable.", hi: "Nahi. TypeScript, JavaScript mein compile hota hai. Browser ya Node.js abhi bhi JavaScript hi run karta hai. TypeScript ek development-time tool hai jo code ko safer aur maintainable banata hai." } }
+          ]
+        },
+        {
+          id: "1.2",
+          title: { en: "Why TypeScript?", hi: "TypeScript kyun use karein?" },
+          theory: {
+            en: `<p>JavaScript is flexible — sometimes too flexible. TypeScript adds guardrails that pay off enormously at scale.</p>
+<h4>Problems TypeScript Solves</h4>
+<ul>
+  <li><strong>Undefined is not a function</strong> — The most common JS runtime error, eliminated at compile time.</li>
+  <li><strong>Refactoring fear</strong> — Rename a function in TS and the compiler shows every file that breaks.</li>
+  <li><strong>Documentation</strong> — Types serve as living, compiler-verified documentation.</li>
+  <li><strong>Team Collaboration</strong> — Contracts between modules are explicit, not assumed.</li>
+</ul>
+<h4>Real Stats</h4>
+<p>Airbnb estimated that <strong>38% of their production bugs</strong> could have been prevented by TypeScript. Slack, VS Code, Angular, and most large-scale JS projects use TypeScript.</p>`,
+            hi: `<p>JavaScript flexible hai — kabhi kabhi bahut zyada flexible. TypeScript aise guardrails add karta hai jo scale pe bahut kaam aate hain.</p>
+<h4>TypeScript kya problems solve karta hai?</h4>
+<ul>
+  <li><strong>Undefined is not a function</strong> — JS ka sabse common runtime error, compile time pe hi pakad liya jata hai.</li>
+  <li><strong>Refactoring ka darr</strong> — TS mein function rename karo toh compiler bata deta hai kaunsi files break hongi.</li>
+  <li><strong>Documentation</strong> — Types living, compiler-verified documentation ki tarah kaam karte hain.</li>
+  <li><strong>Team Collaboration</strong> — Modules ke beech contracts explicit hote hain, assumptions nahi.</li>
+</ul>
+<h4>Real Stats</h4>
+<p>Airbnb ka estimate hai ki unke <strong>38% production bugs</strong> TypeScript se prevent ho sakte the. Slack, VS Code, Angular, aur zyada tar large-scale JS projects TypeScript use karte hain.</p>`
+          },
+          code: [
+            {
+              title: "TypeScript prevents real bugs",
+              ts: `interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+function sendWelcomeEmail(user: User): void {
+  // TS knows user.email is a string — safe to use
+  console.log(\`Sending email to: \${user.email}\`);
+}
+
+// ❌ Compile error — missing 'email' property
+sendWelcomeEmail({ id: 1, name: "Alice" });
+
+// ✅ Correct
+sendWelcomeEmail({ id: 1, name: "Alice", email: "alice@example.com" });`,
+              js: `function sendWelcomeEmail(user) {
+  console.log(\`Sending email to: \${user.email}\`);
+}
+// Without types, calling with missing email silently fails`
+            }
+          ],
+          exercises: [
+            {
+              en: "Create an interface `Product` with `id: number`, `name: string`, `price: number`. Write a function `displayProduct(p: Product): void` that logs the product details.",
+              hi: "Ek interface `Product` banao with `id: number`, `name: string`, `price: number`. Ek function `displayProduct(p: Product): void` likho jo product details log kare.",
+              solution: `interface Product {\n  id: number;\n  name: string;\n  price: number;\n}\n\nfunction displayProduct(p: Product): void {\n  console.log(\`\${p.id}: \${p.name} - ₹\${p.price}\`);\n}\n\ndisplayProduct({ id: 1, name: "Laptop", price: 55000 });`
+            }
+          ],
+          interview: [
+            { q: { en: "What are the main benefits of using TypeScript in a large project?", hi: "Large project mein TypeScript use karne ke main benefits kya hain?" }, a: { en: "Better IDE autocompletion, catching errors before runtime, safer refactoring, self-documenting code via types, and cleaner team collaboration through explicit interfaces.", hi: "Better IDE autocompletion, runtime se pehle errors pakadna, safe refactoring, types se self-documenting code, aur explicit interfaces se team collaboration better hoti hai." } }
+          ]
+        },
+        {
+          id: "1.3",
+          title: { en: "TypeScript vs JavaScript", hi: "TypeScript vs JavaScript" },
+          theory: {
+            en: `<p>Understanding the relationship and differences helps you decide when to use TypeScript.</p>
+<table class="comparison-table">
+<thead><tr><th>Feature</th><th>JavaScript</th><th>TypeScript</th></tr></thead>
+<tbody>
+<tr><td>Typing</td><td>Dynamic (runtime)</td><td>Static (compile-time)</td></tr>
+<tr><td>Error Detection</td><td>Runtime</td><td>Compile time</td></tr>
+<tr><td>Interfaces</td><td>No</td><td>Yes</td></tr>
+<tr><td>Generics</td><td>No</td><td>Yes</td></tr>
+<tr><td>Enums</td><td>No (workarounds)</td><td>Yes</td></tr>
+<tr><td>Browser Support</td><td>Native</td><td>Needs compilation</td></tr>
+<tr><td>Learning Curve</td><td>Low</td><td>Medium</td></tr>
+<tr><td>Tooling</td><td>Good</td><td>Excellent</td></tr>
+</tbody>
+</table>`,
+            hi: `<p>Relationship aur differences samajhna help karta hai decide karne mein ki TypeScript kab use karein.</p>
+<table class="comparison-table">
+<thead><tr><th>Feature</th><th>JavaScript</th><th>TypeScript</th></tr></thead>
+<tbody>
+<tr><td>Typing</td><td>Dynamic (runtime)</td><td>Static (compile-time)</td></tr>
+<tr><td>Error Detection</td><td>Runtime pe</td><td>Compile time pe</td></tr>
+<tr><td>Interfaces</td><td>Nahi</td><td>Haan</td></tr>
+<tr><td>Generics</td><td>Nahi</td><td>Haan</td></tr>
+<tr><td>Enums</td><td>Nahi (workarounds)</td><td>Haan</td></tr>
+<tr><td>Browser Support</td><td>Native</td><td>Compilation chahiye</td></tr>
+<tr><td>Learning Curve</td><td>Kam</td><td>Thodi zyada</td></tr>
+<tr><td>Tooling</td><td>Achhi</td><td>Bahut achhi</td></tr>
+</tbody>
+</table>`
+          },
+          code: [
+            {
+              title: "Side-by-side comparison",
+              ts: `// ── JavaScript style (works in TS too) ──
+let score = 0;
+score = "high"; // No error in JS, silent bug
+
+// ── TypeScript style ──
+let tsScore: number = 0;
+tsScore = "high"; // ❌ Error: Type 'string' not assignable to 'number'
+
+// ── Objects ──
+// JS: no contract
+const jsUser = { name: "Bob" };
+jsUser.age; // undefined — no error
+
+// TS: explicit shape
+interface TSUser { name: string; age: number; }
+const tsUser: TSUser = { name: "Bob", age: 25 };
+tsUser.phone; // ❌ Error: Property 'phone' does not exist`,
+              js: `let score = 0;
+// In compiled JS, all type annotations are stripped
+// Runtime behavior is identical to plain JavaScript`
+            }
+          ],
+          exercises: [
+            {
+              en: "Convert this JS function to TypeScript with proper types: `function add(a, b) { return a + b; }`",
+              hi: "Is JS function ko proper types ke saath TypeScript mein convert karo: `function add(a, b) { return a + b; }`",
+              solution: `function add(a: number, b: number): number {\n  return a + b;\n}\nconsole.log(add(3, 4)); // 7`
+            }
+          ],
+          interview: [
+            { q: { en: "Can you use JavaScript libraries in a TypeScript project?", hi: "Kya TypeScript project mein JavaScript libraries use kar sakte hain?" }, a: { en: "Yes. You can use any JS library in TypeScript. For type safety, you install type definition files (e.g., @types/lodash). If no types exist, you can declare them yourself or use 'any'.", hi: "Haan. Koi bhi JS library TypeScript mein use kar sakte ho. Type safety ke liye type definition files install karte hain (jaise @types/lodash). Agar types nahi hain toh khud declare kar sakte ho ya 'any' use kar sakte ho." } }
+          ]
+        },
+        {
+          id: "1.4",
+          title: { en: "Installation & Setup", hi: "Installation aur Setup" },
+          theory: {
+            en: `<p>Setting up TypeScript takes less than 2 minutes. You need <strong>Node.js</strong> installed first.</p>
+<h4>Installation Steps</h4>
+<ol>
+  <li>Install TypeScript globally via npm</li>
+  <li>Verify installation</li>
+  <li>Create a <code>.ts</code> file</li>
+  <li>Compile with <code>tsc</code></li>
+</ol>
+<h4>Project Setup (Recommended)</h4>
+<p>For real projects, install TypeScript locally and create a <code>tsconfig.json</code> to configure the compiler.</p>`,
+            hi: `<p>TypeScript setup mein 2 minute se kam lagta hai. Pehle <strong>Node.js</strong> install hona chahiye.</p>
+<h4>Installation Steps</h4>
+<ol>
+  <li>npm se TypeScript globally install karo</li>
+  <li>Installation verify karo</li>
+  <li>Ek <code>.ts</code> file banao</li>
+  <li><code>tsc</code> se compile karo</li>
+</ol>
+<h4>Project Setup (Recommended)</h4>
+<p>Real projects ke liye TypeScript locally install karo aur compiler configure karne ke liye <code>tsconfig.json</code> banao.</p>`
+          },
+          code: [
+            {
+              title: "Installation commands",
+              ts: `# Step 1: Install TypeScript globally
+npm install -g typescript
+
+# Step 2: Verify
+tsc --version   # v5.x.x
+
+# Step 3: Initialize a project
+npm init -y
+npm install typescript --save-dev
+npx tsc --init  # Creates tsconfig.json
+
+# Step 4: Write TypeScript
+# hello.ts
+const message: string = "Hello, TypeScript!";
+console.log(message);
+
+# Step 5: Compile
+npx tsc hello.ts   # Produces hello.js
+
+# Step 6: Run
+node hello.js      # Hello, TypeScript!`,
+              js: `// hello.js (compiled output)
+const message = "Hello, TypeScript!";
+console.log(message);`
+            },
+            {
+              title: "tsconfig.json — essential settings",
+              ts: `{
+  "compilerOptions": {
+    "target": "ES2020",        // Output JS version
+    "module": "commonjs",      // Module system
+    "strict": true,            // Enable all strict checks
+    "outDir": "./dist",        // Output directory
+    "rootDir": "./src",        // Source directory
+    "esModuleInterop": true,   // Better import compatibility
+    "skipLibCheck": true,      // Skip type checking of .d.ts files
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}`,
+              js: `// tsconfig.json itself is not compiled —
+// it controls HOW TypeScript compiles your code`
+            }
+          ],
+          exercises: [
+            {
+              en: "Create a file `greet.ts` with a typed function that takes a `name: string` and `age: number`, and logs: 'Hello [name], you are [age] years old.'",
+              hi: "Ek file `greet.ts` banao jisme ek typed function ho jo `name: string` aur `age: number` le aur log kare: 'Hello [name], you are [age] years old.'",
+              solution: `function greet(name: string, age: number): void {\n  console.log(\`Hello \${name}, you are \${age} years old.\`);\n}\ngreet("Priya", 22);`
+            }
+          ],
+          interview: [
+            { q: { en: "What is tsconfig.json and why is it important?", hi: "tsconfig.json kya hai aur ye kyun important hai?" }, a: { en: "tsconfig.json is the TypeScript project configuration file. It tells the compiler which files to include, what JS version to target, whether to use strict mode, where to output files, and many other options. Without it, you must pass all options via command line.", hi: "tsconfig.json TypeScript project ki configuration file hai. Ye compiler ko batata hai ki kaunsi files include karni hain, kaunsa JS version target karna hai, strict mode use karna hai ya nahi, output kahan rakhna hai, aur bahut saari options. Iske bina, sab options command line pe dene padte hain." } }
+          ]
+        }
+      ]
+    },
+    // ─── MODULE 2: DATA TYPES ────────────────────────────────────────────────
+    {
+      id: 2,
+      title: { en: "Data Types", hi: "Data Types" },
+      icon: "🔢",
+      topics: [
+        {
+          id: "2.1",
+          title: { en: "string", hi: "string type" },
+          theory: {
+            en: `<p>The <code>string</code> type represents textual data. TypeScript strings work exactly like JavaScript strings but with compile-time type safety.</p>
+<h4>String Literals</h4>
+<p>You can use single quotes, double quotes, or template literals (backticks). Template literals support multi-line strings and embedded expressions.</p>
+<h4>String Type Annotation</h4>
+<p>Annotate with <code>: string</code> after the variable name. TypeScript can also <strong>infer</strong> the type when you assign a string literal.</p>`,
+            hi: `<p><code>string</code> type textual data represent karta hai. TypeScript strings JavaScript strings ki tarah hi kaam karte hain — bas compile-time type safety extra milti hai.</p>
+<h4>String Literals</h4>
+<p>Single quotes, double quotes, ya template literals (backticks) use kar sakte ho. Template literals multi-line strings aur embedded expressions support karte hain.</p>
+<h4>String Type Annotation</h4>
+<p>Variable name ke baad <code>: string</code> likhte hain. TypeScript string literal assign karne pe type <strong>infer</strong> bhi kar leta hai.</p>`
+          },
+          code: [
+            {
+              title: "String type — all forms",
+              ts: `// Explicit type annotation
+let firstName: string = "Ananya";
+let lastName: string = 'Sharma';
+
+// Type inference (TS knows it's a string)
+let city = "Mumbai"; // inferred as string
+city = 42;           // ❌ Error
+
+// Template literals
+let age: number = 25;
+let intro: string = \`Hi, I'm \${firstName}, aged \${age}\`;
+
+// Multi-line string
+let address: string = \`
+  Flat 4B,
+  Koregaon Park,
+  Pune - 411001
+\`;
+
+// String methods — fully type-safe
+let upper: string = firstName.toUpperCase(); // "ANANYA"
+let length: number = firstName.length;       // 6
+
+// Union of specific string values (literal types)
+type Direction = "north" | "south" | "east" | "west";
+let heading: Direction = "north"; // ✅
+let wrong: Direction = "up";      // ❌ Error`,
+              js: `let firstName = "Ananya";
+let city = "Mumbai";
+let age = 25;
+let intro = \`Hi, I'm \${firstName}, aged \${age}\`;`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `formatName(first: string, last: string): string` that returns 'Last, First' format.",
+              hi: "Ek function `formatName(first: string, last: string): string` likho jo 'Last, First' format return kare.",
+              solution: `function formatName(first: string, last: string): string {\n  return \`\${last}, \${first}\`;\n}\nconsole.log(formatName("Rahul", "Gupta")); // "Gupta, Rahul"`
+            },
+            {
+              en: "Create a type `Season` that only allows 'spring' | 'summer' | 'autumn' | 'winter'. Declare a variable of that type.",
+              hi: "Ek type `Season` banao jo sirf 'spring' | 'summer' | 'autumn' | 'winter' allow kare. Us type ka ek variable declare karo.",
+              solution: `type Season = 'spring' | 'summer' | 'autumn' | 'winter';\nconst currentSeason: Season = 'summer';\nconsole.log(currentSeason);`
+            }
+          ],
+          interview: [
+            { q: { en: "What is the difference between string and String in TypeScript?", hi: "TypeScript mein string aur String mein kya fark hai?" }, a: { en: "Lowercase 'string' is the TypeScript primitive type. Uppercase 'String' is the JavaScript String object wrapper. Always use lowercase 'string' in TypeScript — using the wrapper type is an anti-pattern and can cause subtle bugs.", hi: "Lowercase 'string' TypeScript ka primitive type hai. Uppercase 'String' JavaScript ka String object wrapper hai. TypeScript mein hamesha lowercase 'string' use karo — wrapper type use karna anti-pattern hai aur subtle bugs ho sakte hain." } }
+          ]
+        },
+        {
+          id: "2.2",
+          title: { en: "number", hi: "number type" },
+          theory: {
+            en: `<p>TypeScript has a single <code>number</code> type for all numeric values — integers, floats, hex, octal, and binary. This is the same as JavaScript's number (IEEE 754 double-precision floating point).</p>
+<h4>Special Number Values</h4>
+<ul>
+  <li><code>Infinity</code> — result of dividing by zero</li>
+  <li><code>-Infinity</code> — negative infinity</li>
+  <li><code>NaN</code> — Not a Number (result of invalid operations)</li>
+</ul>`,
+            hi: `<p>TypeScript mein sabhi numeric values ke liye sirf ek <code>number</code> type hai — integers, floats, hex, octal, aur binary. Ye JavaScript ke number (IEEE 754 double-precision floating point) jaisa hi hai.</p>
+<h4>Special Number Values</h4>
+<ul>
+  <li><code>Infinity</code> — zero se divide karne ka result</li>
+  <li><code>-Infinity</code> — negative infinity</li>
+  <li><code>NaN</code> — Not a Number (invalid operations ka result)</li>
+</ul>`
+          },
+          code: [
+            {
+              title: "number type — all forms",
+              ts: `// Basic number
+let age: number = 25;
+let price: number = 999.99;
+let temperature: number = -5;
+
+// Number literals — all valid
+let hex: number   = 0xff;     // 255
+let binary: number = 0b1010;  // 10
+let octal: number  = 0o755;   // 493
+
+// Special values
+let inf: number = Infinity;
+let nan: number = NaN;
+
+// Type inference
+let score = 100; // inferred as number
+
+// Arithmetic
+let total: number = price * 1.18; // with GST
+
+// Useful methods via Number object
+let pi = 3.14159;
+console.log(pi.toFixed(2));    // "3.14"
+console.log(pi.toPrecision(4)); // "3.142"
+
+// Type guard for NaN
+function safeDivide(a: number, b: number): number {
+  if (b === 0) return 0;
+  return a / b;
+}`,
+              js: `let age = 25;
+let price = 999.99;
+let pi = 3.14159;
+console.log(pi.toFixed(2)); // "3.14"`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write `celsiusToFahrenheit(c: number): number` that converts Celsius to Fahrenheit. Formula: (c * 9/5) + 32",
+              hi: "Ek `celsiusToFahrenheit(c: number): number` function likho jo Celsius ko Fahrenheit mein convert kare. Formula: (c * 9/5) + 32",
+              solution: `function celsiusToFahrenheit(c: number): number {\n  return (c * 9/5) + 32;\n}\nconsole.log(celsiusToFahrenheit(100)); // 212\nconsole.log(celsiusToFahrenheit(0));   // 32`
+            }
+          ],
+          interview: [
+            { q: { en: "Why doesn't TypeScript have separate int and float types?", hi: "TypeScript mein alag alag int aur float types kyun nahi hain?" }, a: { en: "Because JavaScript (and therefore TypeScript) uses the IEEE 754 double-precision floating point standard for all numbers. There is no separate integer type at the runtime level. For very large integers, TypeScript provides the bigint type.", hi: "Kyunki JavaScript (aur isliye TypeScript bhi) sab numbers ke liye IEEE 754 double-precision floating point standard use karta hai. Runtime pe koi alag integer type nahi hota. Bahut bade integers ke liye TypeScript mein bigint type hai." } }
+          ]
+        },
+        {
+          id: "2.3",
+          title: { en: "boolean", hi: "boolean type" },
+          theory: {
+            en: `<p>The <code>boolean</code> type has exactly two values: <code>true</code> and <code>false</code>. It is the foundation of all conditional logic in TypeScript.</p>
+<h4>Truthy and Falsy</h4>
+<p>TypeScript itself doesn't model truthy/falsy in the type system (that's JavaScript runtime), but the <code>boolean</code> type is what you use for explicit boolean variables, function return types, and flags.</p>`,
+            hi: `<p><code>boolean</code> type ke exactly do values hain: <code>true</code> aur <code>false</code>. Ye TypeScript mein sab conditional logic ki neenv hai.</p>
+<h4>Truthy aur Falsy</h4>
+<p>TypeScript khud truthy/falsy ko type system mein model nahi karta (ye JavaScript runtime ka kaam hai), lekin <code>boolean</code> type explicit boolean variables, function return types, aur flags ke liye use hota hai.</p>`
+          },
+          code: [
+            {
+              title: "boolean type in action",
+              ts: `// Basic boolean
+let isLoggedIn: boolean = false;
+let hasPermission: boolean = true;
+
+// Inference
+let isActive = true; // inferred as boolean
+
+// Function returning boolean
+function isAdult(age: number): boolean {
+  return age >= 18;
+}
+console.log(isAdult(20)); // true
+console.log(isAdult(15)); // false
+
+// Boolean in conditions
+if (isLoggedIn && hasPermission) {
+  console.log("Access granted");
+}
+
+// Common pattern — toggle
+isLoggedIn = !isLoggedIn;
+
+// Literal boolean types
+type Bit = true | false; // Same as boolean
+type Status = "active" | "inactive";
+
+// Using boolean with nullish coalescing
+let setting: boolean | null = null;
+let isEnabled = setting ?? false; // false`,
+              js: `let isLoggedIn = false;
+let hasPermission = true;
+function isAdult(age) {
+  return age >= 18;
+}`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `isEven(n: number): boolean` that returns true if the number is even.",
+              hi: "Ek function `isEven(n: number): boolean` likho jo true return kare agar number even ho.",
+              solution: `function isEven(n: number): boolean {\n  return n % 2 === 0;\n}\nconsole.log(isEven(4)); // true\nconsole.log(isEven(7)); // false`
+            }
+          ],
+          interview: [
+            { q: { en: "What is the difference between == and === in TypeScript boolean checks?", hi: "TypeScript mein boolean checks mein == aur === ka kya fark hai?" }, a: { en: "=== (strict equality) checks both value and type with no coercion. == (loose equality) performs type coercion. TypeScript encourages === for all comparisons. With strict mode, TypeScript will warn about potentially unsafe == comparisons.", hi: "=== (strict equality) bina coercion ke value aur type dono check karta hai. == (loose equality) type coercion karta hai. TypeScript sab comparisons mein === recommend karta hai. Strict mode mein TypeScript unsafe == comparisons pe warn karta hai." } }
+          ]
+        },
+        {
+          id: "2.4",
+          title: { en: "any, unknown, never, void", hi: "any, unknown, never, void" },
+          theory: {
+            en: `<p>These are TypeScript's special types that handle edge cases, opt-out scenarios, and type-theoretical concepts.</p>
+<h4>any</h4>
+<p>Opts out of type checking completely. Use as a last resort — it's TypeScript telling the compiler "trust me, I'll handle it." Overusing <code>any</code> defeats the purpose of TypeScript.</p>
+<h4>unknown</h4>
+<p>The type-safe alternative to <code>any</code>. You can assign anything to <code>unknown</code>, but you must narrow the type before using it. This is the correct type for data you don't know yet (API responses, user input).</p>
+<h4>never</h4>
+<p>Represents values that never occur. Used for functions that always throw or have infinite loops, and in exhaustive type checks.</p>
+<h4>void</h4>
+<p>Represents the absence of a return value. Used for functions that don't return anything meaningful.</p>`,
+            hi: `<p>Ye TypeScript ke special types hain jo edge cases, opt-out scenarios, aur type-theoretical concepts handle karte hain.</p>
+<h4>any</h4>
+<p>Type checking se completely bahar nikalta hai. Last resort pe use karo — ye TypeScript ko bolta hai "compiler, mere pe trust karo." <code>any</code> zyada use karna TypeScript ka purpose khatam kar deta hai.</p>
+<h4>unknown</h4>
+<p><code>any</code> ka type-safe alternative. <code>unknown</code> mein kuch bhi assign kar sakte ho, lekin use karne se pehle type narrow karna padta hai. Ye sahi type hai jab data pata nahi ho (API responses, user input).</p>
+<h4>never</h4>
+<p>Un values ko represent karta hai jo kabhi occur nahi hoti. Functions jo hamesha throw karte hain ya infinite loops mein hain, unke liye use hota hai, aur exhaustive type checks mein bhi.</p>
+<h4>void</h4>
+<p>Return value ki absence represent karta hai. Functions ke liye use hota hai jo kuch meaningful return nahi karte.</p>`
+          },
+          code: [
+            {
+              title: "any — the escape hatch",
+              ts: `// any — TypeScript trusts you completely
+let data: any = 42;
+data = "hello";       // ✅ No error
+data = { x: 1 };     // ✅ No error
+data.foo.bar.baz;     // ✅ No compile error — but runtime crash!
+
+// Use any only when migrating JS to TS or with legacy code
+function legacyProcess(input: any): any {
+  return input;
+}`,
+              js: `let data = 42;
+data = "hello"; // always fine in JS`
+            },
+            {
+              title: "unknown — the safe alternative",
+              ts: `// unknown — must check type before use
+let response: unknown = fetchFromAPI();
+
+// ❌ Error: cannot use unknown without narrowing
+console.log(response.toUpperCase());
+
+// ✅ Must narrow first
+if (typeof response === "string") {
+  console.log(response.toUpperCase()); // safe!
+}
+
+// Real-world: parsing JSON from API
+function parseJSON(jsonStr: string): unknown {
+  return JSON.parse(jsonStr);
+}
+
+const result = parseJSON('{"name":"Priya"}');
+// Must narrow result before using
+if (typeof result === "object" && result !== null && "name" in result) {
+  console.log((result as { name: string }).name);
+}`,
+              js: `function parseJSON(jsonStr) {\n  return JSON.parse(jsonStr);\n}`
+            },
+            {
+              title: "void and never",
+              ts: `// void — function returns nothing
+function logMessage(msg: string): void {
+  console.log(msg);
+  // returning undefined is OK, returning a value is not
+}
+
+// never — function never returns
+function throwError(message: string): never {
+  throw new Error(message);
+}
+
+function infiniteLoop(): never {
+  while (true) {}
+}
+
+// never in exhaustive checks — extremely useful!
+type Shape = "circle" | "square" | "triangle";
+
+function describeShape(shape: Shape): string {
+  switch (shape) {
+    case "circle":   return "Round";
+    case "square":   return "Four equal sides";
+    case "triangle": return "Three sides";
+    default:
+      // If you add a new Shape and forget this switch,
+      // TypeScript errors here!
+      const exhausted: never = shape;
+      throw new Error(\`Unhandled shape: \${exhausted}\`);
+  }
+}`,
+              js: `function logMessage(msg) { console.log(msg); }
+function throwError(message) { throw new Error(message); }`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `processInput(val: unknown): string` that returns the string value if val is a string, the number as string if val is a number, and 'unknown type' otherwise.",
+              hi: "Ek function `processInput(val: unknown): string` likho jo string return kare agar val string hai, number ko string mein convert kare agar val number hai, aur 'unknown type' return kare baaki cases mein.",
+              solution: `function processInput(val: unknown): string {\n  if (typeof val === "string") return val;\n  if (typeof val === "number") return val.toString();\n  return "unknown type";\n}\nconsole.log(processInput("hello")); // hello\nconsole.log(processInput(42));     // 42\nconsole.log(processInput(true));   // unknown type`
+            }
+          ],
+          interview: [
+            { q: { en: "When should you use 'unknown' vs 'any'?", hi: "Kab 'unknown' use karein aur kab 'any'?" }, a: { en: "Use 'unknown' when you don't know the type yet but want to maintain type safety — you'll need to narrow it before using. Use 'any' only as a last resort when working with legacy code or third-party code with no types. 'unknown' is always the safer choice.", hi: "'unknown' tab use karo jab type abhi pata nahi lekin type safety maintain karni ho — use karne se pehle narrow karna padega. 'any' sirf last resort pe use karo jab legacy code ya bina types ke third-party code ho. 'unknown' hamesha safe choice hai." } },
+            { q: { en: "What is the 'never' type used for?", hi: "'never' type kis liye use hota hai?" }, a: { en: "The 'never' type represents values that should never exist. It's used for: (1) functions that always throw errors, (2) infinite loops, (3) exhaustive type checks in switch statements to ensure all cases are handled.", hi: "'never' type un values ko represent karta hai jo exist nahi honi chahiye. Ye use hota hai: (1) functions ke liye jo hamesha errors throw karte hain, (2) infinite loops ke liye, (3) switch statements mein exhaustive type checks ke liye taaki saare cases handle ho sakein." } }
+          ]
+        },
+        {
+          id: "2.5",
+          title: { en: "null, undefined, symbol, bigint", hi: "null, undefined, symbol, bigint" },
+          theory: {
+            en: `<h4>null & undefined</h4>
+<p>In TypeScript's strict mode, <code>null</code> and <code>undefined</code> are their own distinct types. They are <em>not</em> assignable to other types unless you explicitly include them in a union.</p>
+<p>This is one of the biggest improvements TypeScript makes — it forces you to handle the "absence of value" case explicitly, eliminating entire classes of null pointer bugs.</p>
+<h4>symbol</h4>
+<p>Symbols are unique, immutable primitive values. Useful for unique property keys, especially in large codebases where key collisions are possible.</p>
+<h4>bigint</h4>
+<p>For integers larger than <code>Number.MAX_SAFE_INTEGER</code> (2⁵³ - 1). Essential for financial calculations, cryptography, and working with very large IDs.</p>`,
+            hi: `<h4>null aur undefined</h4>
+<p>TypeScript ke strict mode mein, <code>null</code> aur <code>undefined</code> apne distinct types hain. Ye doosre types mein assignable nahi hain jab tak explicitly union mein include na karo.</p>
+<p>Ye TypeScript ka ek sabse bada improvement hai — ye force karta hai "absence of value" case explicitly handle karo, null pointer bugs ke poore classes khatam ho jaate hain.</p>
+<h4>symbol</h4>
+<p>Symbols unique, immutable primitive values hain. Unique property keys ke liye useful hain, especially bade codebases mein jahan key collisions possible hain.</p>
+<h4>bigint</h4>
+<p><code>Number.MAX_SAFE_INTEGER</code> (2⁵³ - 1) se bade integers ke liye. Financial calculations, cryptography, aur bahut bade IDs ke saath kaam karne ke liye zaroori hai.</p>`
+          },
+          code: [
+            {
+              title: "null and undefined with strictNullChecks",
+              ts: `// With strict: true (strictNullChecks enabled)
+
+// ❌ Cannot assign null to a non-nullable type
+let name: string = null; // Error!
+
+// ✅ Use union types to allow null/undefined
+let name2: string | null = null;
+let age: number | undefined = undefined;
+
+// Optional chaining — safe null access
+interface User {
+  name: string;
+  address?: { city: string }; // optional
+}
+
+const user: User = { name: "Vikram" };
+const city = user.address?.city; // undefined (no crash)
+
+// Nullish coalescing — default value
+const displayCity = city ?? "City not specified";
+console.log(displayCity); // "City not specified"
+
+// Non-null assertion — use carefully!
+const input = document.getElementById("name")!; // tells TS "trust me, not null"`,
+              js: `let name = null;
+const user = { name: "Vikram" };
+const city = user.address?.city; // undefined`
+            },
+            {
+              title: "symbol and bigint",
+              ts: `// Symbol — unique identifiers
+const sym1: symbol = Symbol("key");
+const sym2: symbol = Symbol("key");
+console.log(sym1 === sym2); // false — always unique!
+
+// Using symbol as object key
+const ID = Symbol("id");
+const user = {
+  [ID]: 1001,
+  name: "Meera"
+};
+console.log(user[ID]); // 1001
+
+// bigint — large integers
+const maxSafe: number = Number.MAX_SAFE_INTEGER;
+const bigNum: bigint = 9007199254740992n; // Note the 'n' suffix
+
+const hugeId: bigint = 123456789012345678901234567890n;
+const sum: bigint = hugeId + 1n; // ✅
+
+// ❌ Cannot mix number and bigint
+// const wrong = hugeId + 1; // Error!
+const correct = hugeId + BigInt(1); // ✅`,
+              js: `const sym1 = Symbol("key");
+const bigNum = 9007199254740992n;`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `findUser(id: number): { name: string } | null` that returns a user object if id is 1, otherwise null. Then call it safely with optional chaining.",
+              hi: "Ek function `findUser(id: number): { name: string } | null` likho jo id 1 hone pe user object return kare, warna null. Phir use optional chaining se safely call karo.",
+              solution: `function findUser(id: number): { name: string } | null {\n  if (id === 1) return { name: "Arjun" };\n  return null;\n}\n\nconst user = findUser(2);\nconsole.log(user?.name ?? "User not found"); // "User not found"\n\nconst user2 = findUser(1);\nconsole.log(user2?.name ?? "User not found"); // "Arjun"`
+            }
+          ],
+          interview: [
+            { q: { en: "What is the difference between null and undefined in TypeScript?", hi: "TypeScript mein null aur undefined ka kya fark hai?" }, a: { en: "undefined means a variable has been declared but not assigned a value. null is an intentional assignment meaning 'no value'. In TypeScript strict mode, both are separate types and must be explicitly handled. Use undefined for uninitialized values and null for intentional emptiness.", hi: "undefined ka matlab hai variable declare hua hai lekin value assign nahi ki gayi. null ek intentional assignment hai jiska matlab hai 'koi value nahi'. TypeScript strict mode mein dono alag types hain aur explicitly handle karne padte hain. Uninitialized values ke liye undefined aur intentional emptiness ke liye null use karo." } }
+          ]
+        }
+      ]
+    },
+    // ─── MODULE 3: VARIABLES ─────────────────────────────────────────────────
+    {
+      id: 3,
+      title: { en: "Variables", hi: "Variables" },
+      icon: "📦",
+      topics: [
+        {
+          id: "3.1",
+          title: { en: "let, const, var", hi: "let, const, aur var" },
+          theory: {
+            en: `<p>TypeScript inherits JavaScript's three variable declarations but adds compile-time type safety to each. Understanding the differences is fundamental.</p>
+<h4>var (Legacy — Avoid)</h4>
+<p>Function-scoped, hoisted, can be re-declared. Leads to confusing bugs. Avoid in TypeScript.</p>
+<h4>let (Preferred for mutable values)</h4>
+<p>Block-scoped, not hoisted to usable state, cannot be re-declared in same scope.</p>
+<h4>const (Preferred for immutable bindings)</h4>
+<p>Block-scoped like <code>let</code>, but the binding cannot be reassigned. Note: for objects and arrays, the <em>contents</em> can still be mutated.</p>`,
+            hi: `<p>TypeScript JavaScript ke teen variable declarations inherit karta hai lekin compile-time type safety add karta hai. Differences samajhna fundamental hai.</p>
+<h4>var (Legacy — Avoid karo)</h4>
+<p>Function-scoped, hoisted, re-declare ho sakta hai. Confusing bugs laata hai. TypeScript mein avoid karo.</p>
+<h4>let (Mutable values ke liye preferred)</h4>
+<p>Block-scoped, usable state mein hoist nahi hota, same scope mein re-declare nahi ho sakta.</p>
+<h4>const (Immutable bindings ke liye preferred)</h4>
+<p><code>let</code> ki tarah block-scoped, lekin binding reassign nahi ho sakti. Note: objects aur arrays ke liye <em>contents</em> abhi bhi mutate ho sakte hain.</p>`
+          },
+          code: [
+            {
+              title: "let vs const vs var",
+              ts: `// ─── var ─── (avoid!)
+var oldStyle = "I am hoisted";
+var oldStyle = "redeclared"; // ✅ No error — confusing!
+
+function varScope() {
+  if (true) {
+    var leaked = "I leak out!";
+  }
+  console.log(leaked); // "I leak out!" — var ignores block scope!
+}
+
+// ─── let ───
+let counter: number = 0;
+counter = 1;  // ✅ reassignment OK
+// let counter = 2; // ❌ Cannot redeclare
+
+function letScope() {
+  if (true) {
+    let blockScoped = "I stay here";
+  }
+  // console.log(blockScoped); // ❌ Not accessible
+}
+
+// ─── const ───
+const PI: number = 3.14159;
+// PI = 3; // ❌ Cannot assign to const
+
+// const with objects — reference is const, content is mutable
+const user: { name: string; age: number } = { name: "Kavya", age: 28 };
+user.name = "Nisha"; // ✅ mutating object is OK
+// user = { name: "Other", age: 30 }; // ❌ reassigning is not OK
+
+// Best practice: default to const, use let only when you need to reassign`,
+              js: `var oldStyle = "I am hoisted";
+let counter = 0;
+const PI = 3.14159;`
+            },
+            {
+              title: "Scope and Hoisting",
+              ts: `// Temporal Dead Zone (TDZ) — let/const
+console.log(hoistedVar);   // undefined (var hoisting)
+// console.log(hoistedLet); // ❌ ReferenceError (TDZ)
+
+var hoistedVar = "var";
+let hoistedLet = "let";
+
+// Block scope demo
+let x = 10;
+{
+  let x = 20; // different x — new block scope
+  console.log(x); // 20
+}
+console.log(x); // 10
+
+// Practical example: loop variable
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);
+  // Prints: 0, 1, 2 ✅ (each iteration has its own i)
+}
+
+// With var — classic JS bug
+for (var j = 0; j < 3; j++) {
+  setTimeout(() => console.log(j), 100);
+  // Prints: 3, 3, 3 ❌ (all share the same j)
+}`,
+              js: `let x = 10;
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);
+}`
+            }
+          ],
+          exercises: [
+            {
+              en: "Explain with code why using 'let' in a for loop fixes the classic 'var in setTimeout' bug.",
+              hi: "Code ke saath explain karo ki for loop mein 'let' use karna classic 'var in setTimeout' bug ko kyun fix karta hai.",
+              solution: `// var bug\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log("var:", i), 0);\n  // Prints: 3, 3, 3\n}\n\n// let fix — each iteration has its own i\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => console.log("let:", j), 0);\n  // Prints: 0, 1, 2\n}`
+            },
+            {
+              en: "Declare a const array of numbers and push a new number to it. Then try to reassign the variable — observe what happens.",
+              hi: "Numbers ka ek const array declare karo aur usme ek new number push karo. Phir variable reassign karne ki koshish karo — observe karo kya hota hai.",
+              solution: `const nums: number[] = [1, 2, 3];\nnums.push(4); // ✅ OK — content mutable\nconsole.log(nums); // [1, 2, 3, 4]\n// nums = [5, 6]; // ❌ Error: Cannot assign to const`
+            }
+          ],
+          interview: [
+            { q: { en: "What is the Temporal Dead Zone?", hi: "Temporal Dead Zone kya hai?" }, a: { en: "The Temporal Dead Zone (TDZ) is the period between entering a block scope and the point where a let or const variable is declared. Accessing the variable in this zone throws a ReferenceError. This prevents the confusing 'undefined' behavior of var hoisting.", hi: "Temporal Dead Zone (TDZ) woh period hai block scope mein enter karne aur let ya const variable declare hone ke beech. Is zone mein variable access karna ReferenceError throw karta hai. Ye var hoisting ke confusing 'undefined' behavior ko prevent karta hai." } }
+          ]
+        }
+      ]
+    },
+    // ─── MODULE 4: FUNCTIONS ─────────────────────────────────────────────────
+    {
+      id: 4,
+      title: { en: "Functions", hi: "Functions" },
+      icon: "⚡",
+      topics: [
+        {
+          id: "4.1",
+          title: { en: "Function Types & Annotations", hi: "Function Types aur Annotations" },
+          theory: {
+            en: `<p>Functions in TypeScript are first-class citizens. You can annotate parameter types, return types, and even type a function variable itself.</p>
+<h4>Why Type Functions?</h4>
+<ul>
+  <li>Callers know exactly what to pass and what to expect back</li>
+  <li>The compiler catches wrong argument types at call sites</li>
+  <li>IDE autocomplete and documentation works perfectly</li>
+</ul>`,
+            hi: `<p>TypeScript mein functions first-class citizens hain. Parameter types, return types, aur function variable khud bhi type kar sakte ho.</p>
+<h4>Functions ko Type kyun karein?</h4>
+<ul>
+  <li>Callers ko exact pata hota hai kya pass karna hai aur kya return aayega</li>
+  <li>Compiler galat argument types call sites pe pakadta hai</li>
+  <li>IDE autocomplete aur documentation perfectly kaam karta hai</li>
+</ul>`
+          },
+          code: [
+            {
+              title: "Function annotations",
+              ts: `// Named function with full type annotations
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+// Arrow function
+const multiply = (a: number, b: number): number => a * b;
+
+// Function type annotation on a variable
+let operation: (x: number, y: number) => number;
+operation = add;       // ✅
+operation = multiply;  // ✅
+// operation = (x: string) => x; // ❌ Type mismatch
+
+// Return type inference (TS can figure it out)
+function subtract(a: number, b: number) {
+  return a - b; // TS infers return type as number
+}
+
+// Void return type
+function logResult(result: number): void {
+  console.log("Result:", result);
+  // return result; // ❌ Not allowed with void
+}
+
+// Functions as parameters (callbacks)
+function applyOperation(
+  a: number,
+  b: number,
+  fn: (x: number, y: number) => number
+): number {
+  return fn(a, b);
+}
+
+console.log(applyOperation(10, 5, add));      // 15
+console.log(applyOperation(10, 5, multiply)); // 50`,
+              js: `function add(a, b) { return a + b; }
+const multiply = (a, b) => a * b;`
+            },
+            {
+              title: "Optional, Default & Rest Parameters",
+              ts: `// Optional parameter — use ? suffix
+function greet(name: string, title?: string): string {
+  return title ? \`Hello, \${title} \${name}\` : \`Hello, \${name}\`;
+}
+console.log(greet("Priya"));          // Hello, Priya
+console.log(greet("Priya", "Dr."));  // Hello, Dr. Priya
+
+// Default parameter
+function createUser(
+  name: string,
+  role: string = "user",
+  isActive: boolean = true
+): object {
+  return { name, role, isActive };
+}
+console.log(createUser("Aryan"));
+// { name: "Aryan", role: "user", isActive: true }
+
+// Rest parameters — collects into typed array
+function sum(...numbers: number[]): number {
+  return numbers.reduce((acc, n) => acc + n, 0);
+}
+console.log(sum(1, 2, 3, 4, 5)); // 15
+
+// Combining all
+function buildQuery(
+  table: string,
+  limit: number = 10,
+  ...conditions: string[]
+): string {
+  const where = conditions.length
+    ? \`WHERE \${conditions.join(" AND ")}\`
+    : "";
+  return \`SELECT * FROM \${table} \${where} LIMIT \${limit}\`;
+}
+console.log(buildQuery("users", 5, "age > 18", "active = true"));`,
+              js: `function greet(name, title) {
+  return title ? \`Hello, \${title} \${name}\` : \`Hello, \${name}\`;
+}
+function sum(...numbers) {
+  return numbers.reduce((acc, n) => acc + n, 0);
+}`
+            },
+            {
+              title: "Function Overloading",
+              ts: `// Overload signatures — define all valid call patterns
+function format(value: string): string;
+function format(value: number, decimals: number): string;
+function format(value: Date): string;
+
+// Implementation signature — must handle all overloads
+function format(
+  value: string | number | Date,
+  decimals?: number
+): string {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number") return value.toFixed(decimals ?? 2);
+  return value.toLocaleDateString("en-IN");
+}
+
+console.log(format("  Hello World  ")); // "Hello World"
+console.log(format(3.14159, 2));        // "3.14"
+console.log(format(new Date()));        // "10/06/2026"
+
+// ❌ TypeScript error — no overload matching (string, number)
+// format("hello", 2);`,
+              js: `function format(value, decimals) {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number") return value.toFixed(decimals ?? 2);
+  return value.toLocaleDateString("en-IN");
+}`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `clamp(val: number, min: number, max: number): number` that returns val if it's within [min, max], min if below, max if above.",
+              hi: "Ek function `clamp(val: number, min: number, max: number): number` likho jo val return kare agar [min, max] ke andar ho, min agar neeche ho, max agar upar ho.",
+              solution: `function clamp(val: number, min: number, max: number): number {\n  return Math.max(min, Math.min(max, val));\n}\nconsole.log(clamp(5, 1, 10));  // 5\nconsole.log(clamp(-3, 0, 10)); // 0\nconsole.log(clamp(15, 0, 10)); // 10`
+            },
+            {
+              en: "Write an overloaded function `repeat` that can repeat a string n times (repeat('ab', 3) → 'ababab') or repeat an array element n times (repeat(7, 4) → [7, 7, 7, 7]).",
+              hi: "Ek overloaded function `repeat` likho jo string ko n times repeat kar sake (repeat('ab', 3) → 'ababab') ya array element n times repeat kar sake (repeat(7, 4) → [7, 7, 7, 7]).",
+              solution: `function repeat(val: string, n: number): string;\nfunction repeat(val: number, n: number): number[];\nfunction repeat(val: string | number, n: number): string | number[] {\n  if (typeof val === "string") return val.repeat(n);\n  return Array(n).fill(val);\n}\nconsole.log(repeat("ab", 3));  // "ababab"\nconsole.log(repeat(7, 4));     // [7, 7, 7, 7]`
+            }
+          ],
+          interview: [
+            { q: { en: "What is function overloading in TypeScript and when should you use it?", hi: "TypeScript mein function overloading kya hai aur kab use karna chahiye?" }, a: { en: "Function overloading lets you define multiple call signatures for a function. Use it when a function can accept meaningfully different parameter types and returns a type that depends on the input. It's better than using union types everywhere because callers get precise type inference based on what they pass.", hi: "Function overloading ek function ke liye multiple call signatures define karne deta hai. Ise tab use karo jab function meaningfully alag parameter types accept kar sake aur return type input pe depend kare. Ye union types har jagah use karne se better hai kyunki callers ko precise type inference milti hai jo unke pass kiye pe based ho." } },
+            { q: { en: "What is the difference between optional parameters and default parameters?", hi: "Optional parameters aur default parameters mein kya fark hai?" }, a: { en: "Optional parameters (with ?) can be omitted — their type is T | undefined inside the function. Default parameters also can be omitted, but if omitted, they get the specified default value instead of undefined. Default parameters are generally preferred as they reduce undefined checks inside the function.", hi: "Optional parameters (? ke saath) omit ho sakte hain — function ke andar unka type T | undefined hota hai. Default parameters bhi omit ho sakte hain, lekin omit hone pe undefined ki jagah specified default value milti hai. Default parameters generally preferred hain kyunki function ke andar undefined checks kam ho jaate hain." } }
+          ]
+        }
+      ]
+    },
+    // ─── MODULE 5: ARRAYS AND TUPLES ─────────────────────────────────────────
+    {
+      id: 5,
+      title: { en: "Arrays & Tuples", hi: "Arrays aur Tuples" },
+      icon: "📋",
+      topics: [
+        {
+          id: "5.1",
+          title: { en: "Arrays", hi: "Arrays" },
+          theory: {
+            en: `<p>TypeScript arrays are homogeneous collections — all elements must be of the declared type. You can use two syntaxes: <code>Type[]</code> or <code>Array&lt;Type&gt;</code>.</p>
+<h4>Array Methods are Fully Typed</h4>
+<p>TypeScript knows the return types of all array methods. <code>.map()</code> on a <code>number[]</code> returns the type based on your callback's return type. <code>.find()</code> returns <code>T | undefined</code>. This eliminates a huge class of runtime errors.</p>`,
+            hi: `<p>TypeScript arrays homogeneous collections hain — sab elements declared type ke hone chahiye. Do syntaxes use kar sakte ho: <code>Type[]</code> ya <code>Array&lt;Type&gt;</code>.</p>
+<h4>Array Methods Fully Typed Hain</h4>
+<p>TypeScript sab array methods ke return types jaanta hai. <code>number[]</code> pe <code>.map()</code> callback ke return type ke hisaab se type return karta hai. <code>.find()</code> <code>T | undefined</code> return karta hai. Isse runtime errors ki ek badi class khatam ho jaati hai.</p>`
+          },
+          code: [
+            {
+              title: "Array types and operations",
+              ts: `// Two equivalent syntaxes
+let scores: number[] = [95, 87, 72, 91];
+let names: Array<string> = ["Ravi", "Sita", "Mohan"];
+
+// Multi-dimensional arrays
+let matrix: number[][] = [[1, 2], [3, 4], [5, 6]];
+
+// Array of objects
+interface Student {
+  id: number;
+  name: string;
+  grade: number;
+}
+
+const students: Student[] = [
+  { id: 1, name: "Aisha", grade: 92 },
+  { id: 2, name: "Dev",   grade: 85 },
+  { id: 3, name: "Priya", grade: 78 },
+];
+
+// Typed array methods
+const topStudents = students
+  .filter(s => s.grade >= 85)           // Student[]
+  .map(s => s.name)                      // string[]
+  .sort();                               // string[]
+
+console.log(topStudents); // ["Aisha", "Dev"]
+
+// .find() returns T | undefined
+const found: Student | undefined = students.find(s => s.id === 2);
+console.log(found?.name); // "Dev"
+
+// Spread and destructuring
+const [first, second, ...rest] = scores;
+const combined = [...scores, 100]; // number[]`,
+              js: `const students = [
+  { id: 1, name: "Aisha", grade: 92 },
+  { id: 2, name: "Dev",   grade: 85 },
+];
+const topStudents = students.filter(s => s.grade >= 85).map(s => s.name);`
+            },
+            {
+              title: "Readonly Arrays",
+              ts: `// Readonly array — cannot be mutated after creation
+const MONTHS: ReadonlyArray<string> = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
+
+// Shorthand syntax
+const DAYS: readonly string[] = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+// ❌ Mutations not allowed
+// MONTHS.push("Extra"); // Error!
+// MONTHS[0] = "January"; // Error!
+
+// ✅ Non-mutating operations are fine
+const firstMonth = MONTHS[0];        // "Jan"
+const upperMonths = MONTHS.map(m => m.toUpperCase()); // string[]
+
+// Real use case — configuration constants
+const CONFIG: Readonly<{ apiUrl: string; timeout: number }> = {
+  apiUrl: "https://api.example.com",
+  timeout: 5000
+};
+// CONFIG.apiUrl = "other"; // ❌ Error`,
+              js: `const MONTHS = ["Jan", "Feb", "Mar", "Apr"];
+const firstMonth = MONTHS[0];`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `getAverage(nums: number[]): number` that returns the average of a number array. Handle the empty array case.",
+              hi: "Ek function `getAverage(nums: number[]): number` likho jo number array ka average return kare. Empty array case handle karo.",
+              solution: `function getAverage(nums: number[]): number {\n  if (nums.length === 0) return 0;\n  return nums.reduce((sum, n) => sum + n, 0) / nums.length;\n}\nconsole.log(getAverage([10, 20, 30])); // 20\nconsole.log(getAverage([]));           // 0`
+            }
+          ],
+          interview: [
+            { q: { en: "What is the difference between readonly array and a regular array in TypeScript?", hi: "TypeScript mein readonly array aur regular array mein kya fark hai?" }, a: { en: "A readonly array (ReadonlyArray<T> or readonly T[]) cannot be mutated — push, pop, sort, splice, and assignment by index are all compile errors. Regular arrays allow all mutations. Use readonly arrays for constants, configuration, and any data that should not be modified after creation.", hi: "Readonly array (ReadonlyArray<T> ya readonly T[]) mutate nahi ho sakta — push, pop, sort, splice, aur index se assignment sab compile errors hain. Regular arrays sab mutations allow karte hain. Constants, configuration, aur aisa data jo creation ke baad modify nahi hona chahiye, ke liye readonly arrays use karo." } }
+          ]
+        },
+        {
+          id: "5.2",
+          title: { en: "Tuples", hi: "Tuples" },
+          theory: {
+            en: `<p>A <strong>tuple</strong> is a fixed-length array where each position has a specific type. Unlike regular arrays where every element must be the same type, tuples allow different types at known positions.</p>
+<h4>When to Use Tuples</h4>
+<ul>
+  <li>Returning multiple values from a function (like React's <code>useState</code>)</li>
+  <li>CSV or spreadsheet row data</li>
+  <li>Key-value pairs with different types</li>
+  <li>Coordinates: <code>[x: number, y: number]</code></li>
+</ul>`,
+            hi: `<p>Ek <strong>tuple</strong> fixed-length array hai jahan har position ka specific type hota hai. Regular arrays mein sab elements same type ke hone chahiye, lekin tuples known positions pe different types allow karte hain.</p>
+<h4>Tuples kab use karein</h4>
+<ul>
+  <li>Function se multiple values return karte waqt (jaise React ka <code>useState</code>)</li>
+  <li>CSV ya spreadsheet row data</li>
+  <li>Alag types ke key-value pairs</li>
+  <li>Coordinates: <code>[x: number, y: number]</code></li>
+</ul>`
+          },
+          code: [
+            {
+              title: "Tuples — typed fixed-length arrays",
+              ts: `// Basic tuple
+let point: [number, number] = [10, 20]; // [x, y]
+
+// Mixed types — each position typed differently
+let employee: [number, string, boolean] = [1001, "Neha", true];
+
+// Destructuring tuples
+const [id, name, isActive] = employee;
+console.log(name); // "Neha"
+
+// Named tuples (TS 4.0+) — much more readable!
+type RGB = [red: number, green: number, blue: number];
+const primaryBlue: RGB = [0, 0, 255];
+
+type Coordinate = [lat: number, lng: number, alt?: number];
+const mumbai: Coordinate = [19.076, 72.877]; // alt optional
+
+// Function returning tuple (like useState!)
+function useState<T>(initial: T): [T, (val: T) => void] {
+  let state = initial;
+  const setState = (val: T) => { state = val; };
+  return [state, setState];
+}
+
+const [count, setCount] = useState(0);
+setCount(5);
+
+// Readonly tuple
+const config: readonly [string, number] = ["localhost", 3000];
+// config[0] = "other"; // ❌ Error`,
+              js: `let point = [10, 20];
+let employee = [1001, "Neha", true];
+const [id, name, isActive] = employee;`
+            }
+          ],
+          exercises: [
+            {
+              en: "Write a function `minMax(nums: number[]): [number, number]` that returns a tuple of [min, max] from an array of numbers.",
+              hi: "Ek function `minMax(nums: number[]): [number, number]` likho jo numbers array se [min, max] tuple return kare.",
+              solution: `function minMax(nums: number[]): [number, number] {\n  return [Math.min(...nums), Math.max(...nums)];\n}\nconst [min, max] = minMax([3, 1, 9, 4, 7]);\nconsole.log(min, max); // 1 9`
+            }
+          ],
+          interview: [
+            { q: { en: "How are tuples different from arrays in TypeScript?", hi: "TypeScript mein tuples arrays se kaise alag hain?" }, a: { en: "Arrays have a variable length and all elements share one type. Tuples have a fixed length where each position has its own specific type. Tuples are ideal for representing structured multi-field data like coordinates, returning multiple values from functions, or CSV rows where column types differ.", hi: "Arrays ki length variable hoti hai aur sab elements ek type share karte hain. Tuples ki fixed length hoti hai jahan har position ka apna specific type hota hai. Tuples structured multi-field data represent karne ke liye ideal hain jaise coordinates, functions se multiple values return karna, ya CSV rows jahan column types alag hain." } }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+const QUIZ_DATA = {
+  mcqs: [
+    // ── Module 1: Introduction ──
+    { id:1, module:1, level:"beginner", q:{en:"What is TypeScript?",hi:"TypeScript kya hai?"}, options:{en:["A database query language","A strongly typed superset of JavaScript","A CSS framework","A server-side language"],hi:["Ek database query language","JavaScript ka strongly typed superset","Ek CSS framework","Ek server-side language"]}, answer:1, explanation:{en:"TypeScript is a strongly typed superset of JavaScript developed by Microsoft. It compiles to plain JavaScript.",hi:"TypeScript Microsoft dwara develop kiya gaya JavaScript ka strongly typed superset hai. Ye plain JavaScript mein compile hota hai."}},
+    { id:2, module:1, level:"beginner", q:{en:"Which company created TypeScript?",hi:"TypeScript kisne banaya?"}, options:{en:["Google","Facebook","Microsoft","Apple"],hi:["Google","Facebook","Microsoft","Apple"]}, answer:2, explanation:{en:"TypeScript was created and is maintained by Microsoft, first released in 2012.",hi:"TypeScript Microsoft ne banaya aur maintain karta hai, 2012 mein pehli baar release hua."}},
+    { id:3, module:1, level:"beginner", q:{en:"What command compiles TypeScript files?",hi:"TypeScript files compile karne ka command kya hai?"}, options:{en:["node","npm","tsc","ts"],hi:["node","npm","tsc","ts"]}, answer:2, explanation:{en:"'tsc' is the TypeScript Compiler command used to compile .ts files to .js files.",hi:"'tsc' TypeScript Compiler command hai jo .ts files ko .js files mein compile karta hai."}},
+    { id:4, module:1, level:"beginner", q:{en:"TypeScript files use which extension?",hi:"TypeScript files kaunsa extension use karti hain?"}, options:{en:[".js",".tsx",".ts",".type"],hi:[".js",".tsx",".ts",".type"]}, answer:2, explanation:{en:".ts is the standard TypeScript file extension. .tsx is used for TypeScript files with JSX.",hi:".ts standard TypeScript file extension hai. .tsx TypeScript files mein JSX ke liye use hota hai."}},
+    { id:5, module:1, level:"beginner", q:{en:"Which of these is valid TypeScript?",hi:"Inme se kaunsa valid TypeScript hai?"}, options:{en:["let x: string = 42","let x: number = 42","let x: int = 42","let x: integer = 42"],hi:["let x: string = 42","let x: number = 42","let x: int = 42","let x: integer = 42"]}, answer:1, explanation:{en:"'number' is the correct TypeScript type for numeric values. There is no 'int' or 'integer' type.",hi:"'number' numeric values ke liye correct TypeScript type hai. 'int' ya 'integer' type nahi hota."}},
+    { id:6, module:1, level:"beginner", q:{en:"What file configures the TypeScript compiler?",hi:"TypeScript compiler configure karne ki file kaunsi hai?"}, options:{en:["package.json","tsconfig.json","webpack.config.js","babel.config.js"],hi:["package.json","tsconfig.json","webpack.config.js","babel.config.js"]}, answer:1, explanation:{en:"tsconfig.json is the TypeScript project configuration file that tells the compiler how to compile the project.",hi:"tsconfig.json TypeScript project ki configuration file hai jo compiler ko batati hai project kaise compile karein."}},
+    { id:7, module:1, level:"beginner", q:{en:"What does TypeScript compile to?",hi:"TypeScript kisme compile hota hai?"}, options:{en:["Python","Ruby","Java","JavaScript"],hi:["Python","Ruby","Java","JavaScript"]}, answer:3, explanation:{en:"TypeScript always compiles down to plain JavaScript that can run in any browser or Node.js environment.",hi:"TypeScript hamesha plain JavaScript mein compile hota hai jo kisi bhi browser ya Node.js environment mein run ho sake."}},
+    { id:8, module:1, level:"beginner", q:{en:"Is every JavaScript file a valid TypeScript file?",hi:"Kya har JavaScript file ek valid TypeScript file hai?"}, options:{en:["No, never","Yes, always","Only if it has no errors","Only ES6+"],hi:["Nahi, kabhi nahi","Haan, hamesha","Sirf agar koi error na ho","Sirf ES6+"]}, answer:1, explanation:{en:"TypeScript is a superset of JavaScript, so all valid JavaScript is valid TypeScript.",hi:"TypeScript JavaScript ka superset hai, isliye sabhi valid JavaScript, valid TypeScript hai."}},
+    { id:9, module:1, level:"intermediate", q:{en:"What is the purpose of the 'strict' option in tsconfig.json?",hi:"tsconfig.json mein 'strict' option ka purpose kya hai?"}, options:{en:["Makes code run faster","Enables all strict type-checking options","Prevents code from being compiled","Adds runtime checks"],hi:["Code tez chalata hai","Sab strict type-checking options enable karta hai","Code compile hone se rokta hai","Runtime checks add karta hai"]}, answer:1, explanation:{en:"The 'strict' option enables a suite of strict type-checking flags including strictNullChecks, noImplicitAny, and others.",hi:"'strict' option strict type-checking flags ka ek set enable karta hai jisme strictNullChecks, noImplicitAny, aur doosre shamil hain."}},
+    { id:10, module:1, level:"intermediate", q:{en:"What percentage of Airbnb's bugs could TypeScript have prevented (approximately)?",hi:"Airbnb ke kitne percent bugs TypeScript prevent kar sakta tha (lagbhag)?"}, options:{en:["15%","28%","38%","55%"],hi:["15%","28%","38%","55%"]}, answer:2, explanation:{en:"Airbnb estimated that approximately 38% of their production bugs could have been prevented by TypeScript.",hi:"Airbnb ka estimate tha ki unke lagbhag 38% production bugs TypeScript se prevent ho sakte the."}},
+
+    // ── Module 2: Data Types ──
+    { id:11, module:2, level:"beginner", q:{en:"Which type should you use for text values?",hi:"Text values ke liye kaunsa type use karein?"}, options:{en:["String","text","string","char"],hi:["String","text","string","char"]}, answer:2, explanation:{en:"'string' (lowercase) is the TypeScript primitive type for text. 'String' (uppercase) is the object wrapper — avoid it.",hi:"'string' (lowercase) text ke liye TypeScript primitive type hai. 'String' (uppercase) object wrapper hai — use avoid karo."}},
+    { id:12, module:2, level:"beginner", q:{en:"What is the type of `42` in TypeScript?",hi:"TypeScript mein `42` ka type kya hai?"}, options:{en:["int","integer","float","number"],hi:["int","integer","float","number"]}, answer:3, explanation:{en:"TypeScript uses a single 'number' type for all numeric values including integers and decimals.",hi:"TypeScript sabhi numeric values ke liye ek 'number' type use karta hai jisme integers aur decimals shamil hain."}},
+    { id:13, module:2, level:"beginner", q:{en:"Which is NOT a valid TypeScript primitive type?",hi:"Inme se kaunsa valid TypeScript primitive type nahi hai?"}, options:{en:["string","number","char","boolean"],hi:["string","number","char","boolean"]}, answer:2, explanation:{en:"'char' is not a TypeScript type. TypeScript uses 'string' for all text, whether single characters or full strings.",hi:"'char' TypeScript type nahi hai. TypeScript sab text ke liye 'string' use karta hai, chahe single character ho ya poora string."}},
+    { id:14, module:2, level:"beginner", q:{en:"What does the 'any' type do in TypeScript?",hi:"TypeScript mein 'any' type kya karta hai?"}, options:{en:["Restricts to any one type","Disables type checking for that value","Only allows primitive types","Makes value immutable"],hi:["Kisi ek type tak restrict karta hai","Us value ki type checking disable karta hai","Sirf primitive types allow karta hai","Value ko immutable banata hai"]}, answer:1, explanation:{en:"'any' completely opts out of TypeScript's type checking. It tells the compiler to accept any value without type validation.",hi:"'any' TypeScript ki type checking se completely bahar nikalta hai. Ye compiler ko batata hai koi bhi value bina type validation ke accept karo."}},
+    { id:15, module:2, level:"beginner", q:{en:"What is the type-safe alternative to 'any'?",hi:"'any' ka type-safe alternative kya hai?"}, options:{en:["void","never","unknown","object"],hi:["void","never","unknown","object"]}, answer:2, explanation:{en:"'unknown' is the type-safe alternative to 'any'. You can assign anything to it, but must narrow the type before using it.",hi:"'unknown' 'any' ka type-safe alternative hai. Isme kuch bhi assign kar sakte ho, lekin use karne se pehle type narrow karna padta hai."}},
+    { id:16, module:2, level:"beginner", q:{en:"What does a function with return type 'void' return?",hi:"'void' return type wala function kya return karta hai?"}, options:{en:["0","null","undefined or nothing","false"],hi:["0","null","undefined ya kuch nahi","false"]}, answer:2, explanation:{en:"void indicates a function doesn't return a meaningful value. It returns undefined implicitly or can be omitted.",hi:"void indicate karta hai ki function koi meaningful value return nahi karta. Ye implicitly undefined return karta hai ya omit ho sakta hai."}},
+    { id:17, module:2, level:"intermediate", q:{en:"What is the 'never' type used for?",hi:"'never' type kis liye use hota hai?"}, options:{en:["Variables with no value","Functions that always throw or never return","The void keyword","Empty arrays"],hi:["Bina value ke variables","Functions jo hamesha throw karte hain ya return nahi karte","void keyword","Empty arrays"]}, answer:1, explanation:{en:"'never' represents values that should never exist. It's used for functions that always throw errors or have infinite loops, and for exhaustive type checks.",hi:"'never' un values ko represent karta hai jo exist nahi honi chahiye. Ye functions ke liye use hota hai jo hamesha errors throw karte hain ya infinite loops hain, aur exhaustive type checks ke liye."}},
+    { id:18, module:2, level:"intermediate", q:{en:"What suffix marks a bigint literal in TypeScript?",hi:"TypeScript mein bigint literal kaunse suffix se pehchana jaata hai?"}, options:{en:["b","B","n","L"],hi:["b","B","n","L"]}, answer:2, explanation:{en:"BigInt literals use the 'n' suffix: 42n, 9007199254740993n. This distinguishes them from regular numbers.",hi:"BigInt literals 'n' suffix use karte hain: 42n, 9007199254740993n. Ye unhe regular numbers se alag karta hai."}},
+    { id:19, module:2, level:"intermediate", q:{en:"With strict mode enabled, can you assign null to a variable typed as string?",hi:"Strict mode enabled hone par, kya aap string type variable mein null assign kar sakte hain?"}, options:{en:["Yes","No","Only with a cast","Only in functions"],hi:["Haan","Nahi","Sirf cast ke saath","Sirf functions mein"]}, answer:1, explanation:{en:"With strict mode (strictNullChecks), null is not assignable to string. You must use 'string | null' to allow null.",hi:"Strict mode (strictNullChecks) mein, null string mein assignable nahi hai. Null allow karne ke liye 'string | null' use karna padta hai."}},
+    { id:20, module:2, level:"advanced", q:{en:"What does `typeof x === 'string'` do inside an if block in TypeScript?",hi:"TypeScript mein if block ke andar `typeof x === 'string'` kya karta hai?"}, options:{en:["Throws an error if x is not a string","Narrows the type of x to string within that block","Converts x to a string","Has no effect on types"],hi:["Error throw karta hai agar x string nahi hai","Us block mein x ki type string tak narrow karta hai","x ko string mein convert karta hai","Types pe koi effect nahi"]}, answer:1, explanation:{en:"This is a type guard. TypeScript's control flow analysis narrows the type of x to 'string' within the if block, enabling string-specific methods.",hi:"Ye type guard hai. TypeScript ka control flow analysis if block mein x ki type 'string' tak narrow kar deta hai, string-specific methods enable karta hai."}},
+
+    // ── Module 3: Variables ──
+    { id:21, module:3, level:"beginner", q:{en:"Which keyword declares a block-scoped reassignable variable?",hi:"Block-scoped reassignable variable kaunse keyword se declare hoti hai?"}, options:{en:["var","let","const","def"],hi:["var","let","const","def"]}, answer:1, explanation:{en:"'let' declares block-scoped variables that can be reassigned. 'var' is function-scoped, 'const' cannot be reassigned.",hi:"'let' block-scoped variables declare karta hai jo reassign ho sakti hain. 'var' function-scoped hai, 'const' reassign nahi ho sakti."}},
+    { id:22, module:3, level:"beginner", q:{en:"Can you reassign a 'const' variable?",hi:"Kya 'const' variable reassign ho sakti hai?"}, options:{en:["Yes","No","Only inside functions","Only with same type"],hi:["Haan","Nahi","Sirf functions ke andar","Sirf same type ke saath"]}, answer:1, explanation:{en:"const bindings cannot be reassigned after declaration. However, the contents of objects and arrays declared with const can still be mutated.",hi:"const bindings declaration ke baad reassign nahi ho sakti. Lekin const se declare kiye gaye objects aur arrays ke contents abhi bhi mutate ho sakte hain."}},
+    { id:23, module:3, level:"beginner", q:{en:"What is the scope of a 'var' declaration?",hi:"'var' declaration ka scope kya hai?"}, options:{en:["Block scope","Function scope","Module scope","Global only"],hi:["Block scope","Function scope","Module scope","Sirf global"]}, answer:1, explanation:{en:"var is function-scoped (or global if outside any function). It ignores block boundaries like if/for blocks, which is why it's avoided.",hi:"var function-scoped hai (ya global agar kisi function ke baahr ho). Ye if/for blocks jaisi block boundaries ignore karta hai, isliye isse avoid kiya jaata hai."}},
+    { id:24, module:3, level:"intermediate", q:{en:"What is the Temporal Dead Zone?",hi:"Temporal Dead Zone kya hai?"}, options:{en:["Time before a promise resolves","Period where let/const cannot be accessed before declaration","When variables are garbage collected","The time a server takes to respond"],hi:["Promise resolve hone se pehle ka time","Woh period jab let/const declaration se pehle access nahi ho sakti","Jab variables garbage collected ho jaate hain","Server response lene ka time"]}, answer:1, explanation:{en:"The TDZ is the period from entering a block until the let/const variable is initialized. Accessing the variable in this zone throws a ReferenceError.",hi:"TDZ woh period hai jab block mein enter karte hain tab se let/const variable initialize hone tak. Is zone mein variable access karna ReferenceError throw karta hai."}},
+    { id:25, module:3, level:"intermediate", q:{en:"What happens when you mutate an object declared with 'const'?",hi:"Jab 'const' se declare kiye object ko mutate karte hain tab kya hota hai?"}, options:{en:["TypeError at runtime","Compile error","It works — const only prevents rebinding","Silent failure"],hi:["Runtime pe TypeError","Compile error","Kaam karta hai — const sirf rebinding rokti hai","Silent failure"]}, answer:2, explanation:{en:"const prevents the variable from being rebound (pointing to a different object), but the object's properties can still be mutated freely.",hi:"const variable ko rebind hone se rokti hai (doosre object ki taraf point karna), lekin object ki properties freely mutate ho sakti hain."}},
+
+    // ── Module 4: Functions ──
+    { id:26, module:4, level:"beginner", q:{en:"How do you declare an optional function parameter in TypeScript?",hi:"TypeScript mein optional function parameter kaise declare karte hain?"}, options:{en:["parameter!","parameter?","parameter*","optional parameter"],hi:["parameter!","parameter?","parameter*","optional parameter"]}, answer:1, explanation:{en:"Add a '?' after the parameter name to make it optional: function greet(name: string, title?: string)",hi:"Parameter name ke baad '?' add karo use optional banane ke liye: function greet(name: string, title?: string)"}},
+    { id:27, module:4, level:"beginner", q:{en:"What is the return type of a function that doesn't return a value?",hi:"Ek function jo koi value return nahi karta, uska return type kya hai?"}, options:{en:["null","undefined","void","nothing"],hi:["null","undefined","void","nothing"]}, answer:2, explanation:{en:"'void' is used as the return type for functions that don't return a meaningful value.",hi:"'void' un functions ke return type ke liye use hota hai jo koi meaningful value return nahi karte."}},
+    { id:28, module:4, level:"beginner", q:{en:"How do you collect unlimited arguments into a typed array?",hi:"Unlimited arguments ko typed array mein kaise collect karte hain?"}, options:{en:["Using 'arguments' keyword","Using rest parameters (...args: type[])","Using optional parameters","Using any[]"],hi:["'arguments' keyword se","Rest parameters se (...args: type[])","Optional parameters se","any[] se"]}, answer:1, explanation:{en:"Rest parameters use the '...' spread syntax and collect all remaining arguments into a typed array: function sum(...nums: number[])",hi:"Rest parameters '...' spread syntax use karte hain aur saare remaining arguments ko typed array mein collect karte hain: function sum(...nums: number[])"}},
+    { id:29, module:4, level:"intermediate", q:{en:"In function overloading, what is the implementation signature?",hi:"Function overloading mein implementation signature kya hota hai?"}, options:{en:["The first overload signature","The last overload signature","The signature that handles all overload cases","The signature the caller sees"],hi:["Pehla overload signature","Aakhri overload signature","Woh signature jo sab overload cases handle karta hai","Woh signature jo caller dekhta hai"]}, answer:2, explanation:{en:"The implementation signature is the actual function body that must handle all overload cases. It is not visible to callers — they see only the overload signatures.",hi:"Implementation signature actual function body hai jo sab overload cases handle karna chahiye. Ye callers ko visible nahi hota — woh sirf overload signatures dekhte hain."}},
+    { id:30, module:4, level:"intermediate", q:{en:"What is the type of an arrow function (a: number, b: number) => a + b?",hi:"Arrow function (a: number, b: number) => a + b ka type kya hai?"}, options:{en:["Function","(a: number, b: number) => number","() => number","number"],hi:["Function","(a: number, b: number) => number","() => number","number"]}, answer:1, explanation:{en:"The function type signature is (a: number, b: number) => number — it takes two numbers and returns a number.",hi:"Function type signature hai (a: number, b: number) => number — ye do numbers leta hai aur number return karta hai."}},
+
+    // ── Module 5: Arrays & Tuples ──
+    { id:31, module:5, level:"beginner", q:{en:"Which is a valid way to type an array of strings?",hi:"Strings ki array type karne ka valid tarika kaunsa hai?"}, options:{en:["string{}","[string]","string[]","Array(string)"],hi:["string{}","[string]","string[]","Array(string)"]}, answer:2, explanation:{en:"Both 'string[]' and 'Array<string>' are valid syntaxes for a string array in TypeScript. string[] is more common.",hi:"'string[]' aur 'Array<string>' dono TypeScript mein string array ke valid syntaxes hain. string[] zyada common hai."}},
+    { id:32, module:5, level:"beginner", q:{en:"What does .find() return on a typed array?",hi:"Typed array pe .find() kya return karta hai?"}, options:{en:["T","T | null","T | undefined","Array<T>"],hi:["T","T | null","T | undefined","Array<T>"]}, answer:2, explanation:{en:".find() returns T | undefined because the element may not be found. Always handle the undefined case.",hi:".find() T | undefined return karta hai kyunki element nahi mila bhi ho sakta hai. Hamesha undefined case handle karo."}},
+    { id:33, module:5, level:"beginner", q:{en:"What is a TypeScript tuple?",hi:"TypeScript tuple kya hai?"}, options:{en:["A dynamic array","A fixed-length array with typed positions","An array of arrays","A dictionary"],hi:["Ek dynamic array","Fixed-length array with typed positions","Ek array of arrays","Ek dictionary"]}, answer:1, explanation:{en:"A tuple is a fixed-length array where each position has a specific type, like [string, number, boolean].",hi:"Tuple ek fixed-length array hai jahan har position ka specific type hota hai, jaise [string, number, boolean]."}},
+    { id:34, module:5, level:"intermediate", q:{en:"What prevents mutation of a ReadonlyArray?",hi:"ReadonlyArray ke mutation ko kya rokta hai?"}, options:{en:["Runtime checks","Compile-time type errors","Object.freeze","JavaScript engine"],hi:["Runtime checks","Compile-time type errors","Object.freeze","JavaScript engine"]}, answer:1, explanation:{en:"ReadonlyArray uses TypeScript's type system to prevent mutations at compile time. push, pop, sort etc. are all compile errors. It does NOT freeze at runtime.",hi:"ReadonlyArray TypeScript ke type system ka use karta hai mutations ko compile time pe rokne ke liye. push, pop, sort etc. sab compile errors hain. Ye runtime pe freeze nahi karta."}},
+    { id:35, module:5, level:"intermediate", q:{en:"How do named tuples improve code readability?",hi:"Named tuples code readability kaise improve karte hain?"}, options:{en:["They add types","They label each position with a meaningful name","They make tuples faster","They enable JSON serialization"],hi:["Ye types add karte hain","Ye har position ko meaningful naam se label karte hain","Ye tuples tez banate hain","Ye JSON serialization enable karte hain"]}, answer:1, explanation:{en:"Named tuples (TS 4.0+) allow you to label each position: [lat: number, lng: number] instead of [number, number], making the intent clear.",hi:"Named tuples (TS 4.0+) har position ko label karne dete hain: [lat: number, lng: number] [number, number] ki jagah, intent clear karta hai."}},
+
+    // ── Advanced & General ──
+    { id:36, module:1, level:"advanced", q:{en:"What is 'type inference' in TypeScript?",hi:"TypeScript mein 'type inference' kya hai?"}, options:{en:["Manually declaring types","TypeScript automatically determining types from values","Converting types at runtime","Guessing variable names"],hi:["Types manually declare karna","TypeScript ka automatically values se types determine karna","Runtime pe types convert karna","Variable names guess karna"]}, answer:1, explanation:{en:"Type inference is TypeScript's ability to automatically determine a variable's type from its initial value, without explicit annotation.",hi:"Type inference TypeScript ki ability hai ki woh automatically variable ka type uski initial value se determine kare, bina explicit annotation ke."}},
+    { id:37, module:2, level:"advanced", q:{en:"What is a union type?",hi:"Union type kya hai?"}, options:{en:["A type that combines all properties","A type that can be one of several types","A type for joining strings","An array type"],hi:["Ek type jo sab properties combine karta hai","Ek type jo kai types mein se ek ho sakta hai","Strings join karne ka type","Ek array type"]}, answer:1, explanation:{en:"A union type (A | B) means a value can be type A OR type B. Example: string | number means the variable can hold either.",hi:"Union type (A | B) ka matlab hai value type A YA type B ho sakti hai. Example: string | number matlab variable dono hold kar sakta hai."}},
+    { id:38, module:2, level:"advanced", q:{en:"What is a type guard?",hi:"Type guard kya hai?"}, options:{en:["A readonly type","A runtime check that narrows a type in its scope","A way to prevent type errors in production","An interface restriction"],hi:["Ek readonly type","Ek runtime check jo apne scope mein type narrow karta hai","Production mein type errors rokne ka tarika","Ek interface restriction"]}, answer:1, explanation:{en:"A type guard is a runtime check (typeof, instanceof, custom) that TypeScript uses to narrow a union type to a specific type within the guarded scope.",hi:"Type guard ek runtime check hai (typeof, instanceof, custom) jo TypeScript union type ko guarded scope mein specific type tak narrow karne ke liye use karta hai."}},
+    { id:39, module:4, level:"advanced", q:{en:"What is the type of the 'this' parameter in TypeScript functions?",hi:"TypeScript functions mein 'this' parameter ka type kya hai?"}, options:{en:["any","object","It must be explicitly annotated as the first parameter","It inherits from the class"],hi:["any","object","Use explicitly first parameter ke roop mein annotate karna padta hai","Ye class se inherit karta hai"]}, answer:2, explanation:{en:"TypeScript allows you to explicitly type 'this' as the first parameter of a function: function(this: HTMLElement, ...). This parameter is erased during compilation.",hi:"TypeScript explicitly 'this' type karne deta hai function ke first parameter ke roop mein: function(this: HTMLElement, ...). Ye parameter compilation ke dauran erase ho jaata hai."}},
+    { id:40, module:5, level:"advanced", q:{en:"What is the difference between as const and Readonly<T>?",hi:"as const aur Readonly<T> mein kya fark hai?"}, options:{en:["No difference","as const makes literal types and deeply readonly; Readonly<T> only makes top-level properties readonly","Readonly<T> works only on primitives","as const only works on arrays"],hi:["Koi fark nahi","as const literal types banata hai aur deeply readonly; Readonly<T> sirf top-level properties readonly banata hai","Readonly<T> sirf primitives pe kaam karta hai","as const sirf arrays pe kaam karta hai"]}, answer:1, explanation:{en:"'as const' infers the most specific literal types and makes the entire object deeply readonly. Readonly<T> is a utility type that only makes top-level properties readonly, and infers normal types.",hi:"'as const' sabse specific literal types infer karta hai aur poore object ko deeply readonly banata hai. Readonly<T> ek utility type hai jo sirf top-level properties readonly banata hai, aur normal types infer karta hai."}},
+
+    // ── More MCQs ──
+    { id:41, module:1, level:"beginner", q:{en:"What is the output of TypeScript compilation?",hi:"TypeScript compilation ka output kya hota hai?"}, options:{en:["Bytecode","Machine code","JavaScript","WebAssembly"],hi:["Bytecode","Machine code","JavaScript","WebAssembly"]}, answer:2, explanation:{en:"TypeScript compiles to JavaScript. The browser or Node.js environment then executes the JavaScript.",hi:"TypeScript JavaScript mein compile hota hai. Browser ya Node.js environment phir JavaScript execute karta hai."}},
+    { id:42, module:2, level:"beginner", q:{en:"How do you write a template literal in TypeScript?",hi:"TypeScript mein template literal kaise likhte hain?"}, options:{en:["'Hello ' + name","\"Hello\" + name","`Hello ${name}`","format('Hello', name)"],hi:["'Hello ' + name","\"Hello\" + name","`Hello ${name}`","format('Hello', name)"]}, answer:2, explanation:{en:"Template literals use backticks (`) and ${} for interpolation. They support multi-line strings and expressions.",hi:"Template literals backticks (`) aur interpolation ke liye ${} use karte hain. Ye multi-line strings aur expressions support karte hain."}},
+    { id:43, module:3, level:"beginner", q:{en:"Which is the recommended default variable declaration in modern TypeScript?",hi:"Modern TypeScript mein recommended default variable declaration kaunsi hai?"}, options:{en:["var","let","const","type"],hi:["var","let","const","type"]}, answer:2, explanation:{en:"Use 'const' by default. Only use 'let' when you need to reassign. Never use 'var' in TypeScript.",hi:"Default mein 'const' use karo. Sirf tab 'let' use karo jab reassign karna ho. TypeScript mein 'var' kabhi use mat karo."}},
+    { id:44, module:4, level:"beginner", q:{en:"What does '...args' in a function parameter mean?",hi:"Function parameter mein '...args' ka kya matlab hai?"}, options:{en:["Spread operator","Rest parameter — collects remaining args into array","Default parameters","Optional parameters"],hi:["Spread operator","Rest parameter — baaki args array mein collect karta hai","Default parameters","Optional parameters"]}, answer:1, explanation:{en:"'...args' is a rest parameter that collects all remaining arguments passed to the function into an array.",hi:"'...args' ek rest parameter hai jo function mein pass kiye gaye saare baaki arguments ko array mein collect karta hai."}},
+    { id:45, module:5, level:"beginner", q:{en:"What does Array<number> mean?",hi:"Array<number> ka kya matlab hai?"}, options:{en:["An array containing the number class","An array where every element is a number","An array of exactly one number","A number that behaves like array"],hi:["Number class wala array","Ek array jahan har element number hai","Exactly ek number ka array","Ek number jo array ki tarah behave kare"]}, answer:1, explanation:{en:"Array<number> (or number[]) means an array where every element must be of type number.",hi:"Array<number> (ya number[]) ka matlab hai ek array jahan har element number type ka hona chahiye."}},
+    { id:46, module:2, level:"intermediate", q:{en:"What is optional chaining (?.) used for?",hi:"Optional chaining (?.) kis liye use hota hai?"}, options:{en:["Making properties optional in interfaces","Safely accessing properties that may be null or undefined","Declaring optional parameters","Creating union types"],hi:["Interfaces mein properties optional banane ke liye","Null ya undefined ho sakne wali properties safely access karne ke liye","Optional parameters declare karne ke liye","Union types banane ke liye"]}, answer:1, explanation:{en:"Optional chaining (?.) allows you to safely access nested properties. If any part of the chain is null or undefined, it short-circuits and returns undefined instead of throwing an error.",hi:"Optional chaining (?.) nested properties safely access karne deta hai. Agar chain ka koi hissa null ya undefined ho, toh ye short-circuit karta hai aur error throw karne ki jagah undefined return karta hai."}},
+    { id:47, module:2, level:"intermediate", q:{en:"What does the nullish coalescing operator (??) do?",hi:"Nullish coalescing operator (??) kya karta hai?"}, options:{en:["Checks if a value is null","Returns right side if left side is null or undefined","Creates nullable types","Casts a value to non-null"],hi:["Check karta hai value null hai ya nahi","Left side null ya undefined hone par right side return karta hai","Nullable types banata hai","Value ko non-null mein cast karta hai"]}, answer:1, explanation:{en:"?? returns the right operand when the left is null or undefined. Unlike ||, it doesn't trigger for falsy values like 0, '', or false.",hi:"?? right operand return karta hai jab left null ya undefined ho. || se alag, ye 0, '', ya false jaisi falsy values pe trigger nahi karta."}},
+    { id:48, module:3, level:"intermediate", q:{en:"How does TypeScript infer the type of an uninitialized variable?",hi:"TypeScript un-initialized variable ka type kaise infer karta hai?"}, options:{en:["It defaults to null","It defaults to undefined","It infers 'any'","It causes a compile error"],hi:["Default null hota hai","Default undefined hota hai","'any' infer karta hai","Compile error aata hai"]}, answer:2, explanation:{en:"Without an explicit type annotation or initial value, TypeScript infers 'any' (or errors with noImplicitAny). Always provide a type or initial value.",hi:"Bina explicit type annotation ya initial value ke, TypeScript 'any' infer karta hai (ya noImplicitAny se error aata hai). Hamesha type ya initial value provide karo."}},
+    { id:49, module:4, level:"intermediate", q:{en:"Which is the correct way to type a callback function parameter?",hi:"Callback function parameter type karne ka correct tarika kaunsa hai?"}, options:{en:["callback: Function","callback: any","callback: (param: Type) => ReturnType","callback: {}"],hi:["callback: Function","callback: any","callback: (param: Type) => ReturnType","callback: {}"]}, answer:2, explanation:{en:"Use the explicit function type signature: (param: Type) => ReturnType. Avoid using 'Function' (too broad) or 'any' (no type safety).",hi:"Explicit function type signature use karo: (param: Type) => ReturnType. 'Function' (bahut broad) ya 'any' (koi type safety nahi) use karne se bachein."}},
+    { id:50, module:5, level:"intermediate", q:{en:"How many elements can a tuple [string, number] have?",hi:"Tuple [string, number] mein kitne elements ho sakte hain?"}, options:{en:["1","2","Unlimited","Up to 10"],hi:["1","2","Unlimited","10 tak"]}, answer:1, explanation:{en:"A tuple [string, number] has exactly 2 elements — a string at index 0 and a number at index 1. TypeScript enforces the length and types.",hi:"Tuple [string, number] mein exactly 2 elements hain — index 0 pe string aur index 1 pe number. TypeScript length aur types enforce karta hai."]}
+  ]
+};
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   APP STATE
+══════════════════════════════════════════════════════════════════════════ */
+let LANG = localStorage.getItem('ts_lang') || 'en';
+let THEME = localStorage.getItem('ts_theme') || 'dark';
+let completedTopics = JSON.parse(localStorage.getItem('ts_completed') || '[]');
+let quizState = JSON.parse(localStorage.getItem('ts_quiz') || '{"correct":0,"wrong":0,"answered":{}}');
+let currentTopicId = null;
+let currentFilter = 'all';
+let currentView = 'home';
+let quizItems = [];
+
+/* ══════════════════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(THEME);
+  applyLang(LANG);
+  buildSidebar();
+  buildHomeGrid();
+  buildRoadmap();
+  buildQuiz();
+  updateStats();
+  showView('home');
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LANGUAGE
+══════════════════════════════════════════════════════════════════════════ */
+function setLang(lang) {
+  LANG = lang;
+  localStorage.setItem('ts_lang', lang);
+  applyLang(lang);
+  // Re-render current view
+  if (currentView === 'topic' && currentTopicId) {
+    showTopic(currentTopicId, false);
+  } else if (currentView === 'quiz') {
+    buildQuiz();
+  }
+  buildSidebar();
+  buildHomeGrid();
+}
+
+function applyLang(lang) {
+  document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-lang-hi').classList.toggle('active', lang === 'hi');
+  document.getElementById('lang-pill').textContent = lang === 'en' ? 'EN' : 'HI';
+}
+
+function t(obj) {
+  if (!obj) return '';
+  if (typeof obj === 'string') return obj;
+  return obj[LANG] || obj.en || '';
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THEME
+══════════════════════════════════════════════════════════════════════════ */
+function toggleTheme() {
+  THEME = THEME === 'dark' ? 'light' : 'dark';
+  applyTheme(THEME);
+  localStorage.setItem('ts_theme', THEME);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-btn').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════════════════════════════ */
+function buildSidebar() {
+  const wrap = document.getElementById('sidebar-modules');
+  wrap.innerHTML = '';
+  CONTENT.modules.forEach(mod => {
+    const allDone = mod.topics.every(tp => completedTopics.includes(tp.id));
+    const div = document.createElement('div');
+    div.className = 'nav-module';
+    div.innerHTML = `
+      <button class="nav-module-btn ${allDone ? 'completed' : ''}" onclick="toggleModuleNav('mod-nav-${mod.id}',this)">
+        <span class="mod-icon">${mod.icon}</span>
+        <span>${t(mod.title)}</span>
+        <span class="mod-chevron">›</span>
+      </button>
+      <div class="nav-topics" id="mod-nav-${mod.id}">
+        ${mod.topics.map(tp => `
+          <button class="nav-topic-btn ${currentTopicId === tp.id ? 'active' : ''} ${completedTopics.includes(tp.id) ? 'done' : ''}"
+            onclick="showTopic('${tp.id}')">
+            ${t(tp.title)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggleModuleNav(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.classList.toggle('open');
+  btn.classList.toggle('open', open);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════════════════════════════════════════ */
+function updateProgress() {
+  const total = CONTENT.modules.reduce((s, m) => s + m.topics.length, 0);
+  const done = completedTopics.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progress-text').textContent = `${done} / ${total} topics`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+  document.getElementById('stat-done').textContent = done;
+}
+
+function toggleComplete() {
+  if (!currentTopicId) return;
+  const idx = completedTopics.indexOf(currentTopicId);
+  if (idx === -1) {
+    completedTopics.push(currentTopicId);
+    showToast('🎉 Topic marked complete!');
+  } else {
+    completedTopics.splice(idx, 1);
+    showToast('Topic unmarked.');
+  }
+  localStorage.setItem('ts_completed', JSON.stringify(completedTopics));
+  const btn = document.getElementById('complete-btn');
+  btn.textContent = completedTopics.includes(currentTopicId) ? '✓ Completed' : 'Mark Complete';
+  btn.classList.toggle('done', completedTopics.includes(currentTopicId));
+  buildSidebar();
+  updateStats();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   VIEW ROUTER
+══════════════════════════════════════════════════════════════════════════ */
+const VIEWS = ['home-view','topic-view','quiz-view','playground-view','roadmap-view','stats-view'];
+function showView(name, buildFn) {
+  currentView = name;
+  VIEWS.forEach(v => document.getElementById(v).style.display = 'none');
+  document.getElementById(`${name}-view`).style.display = 'block';
+  if (name === 'stats') buildStatsView();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HOME GRID
+══════════════════════════════════════════════════════════════════════════ */
+function buildHomeGrid() {
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = '';
+  CONTENT.modules.forEach(mod => {
+    const done = mod.topics.filter(t => completedTopics.includes(t.id)).length;
+    const pct = Math.round(done / mod.topics.length * 100);
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.onclick = () => { toggleModuleNav(`mod-nav-${mod.id}`, document.querySelector(`[onclick="toggleModuleNav('mod-nav-${mod.id}',this)"]`) || {}); showTopic(mod.topics[0].id); };
+    card.innerHTML = `
+      <div class="card-icon">${mod.icon}</div>
+      <div class="card-title">${t(mod.title)}</div>
+      <div class="card-sub">Module ${mod.id} · ${mod.topics.length} topics</div>
+      <div class="card-progress">
+        <div class="progress-bar-wrap" style="margin-top:8px">
+          <div class="progress-bar-fill" style="width:${pct}%"></div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-2);margin-top:4px">${done}/${mod.topics.length} done</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TOPIC VIEW
+══════════════════════════════════════════════════════════════════════════ */
+function findTopic(id) {
+  for (const mod of CONTENT.modules) {
+    for (const tp of mod.topics) {
+      if (tp.id === id) return { mod, tp };
+    }
+  }
+  return null;
+}
+
+function allTopicIds() {
+  return CONTENT.modules.flatMap(m => m.topics.map(t => t.id));
+}
+
+function showTopic(id, scroll = true) {
+  const found = findTopic(id);
+  if (!found) return;
+  const { mod, tp } = found;
+  currentTopicId = id;
+  currentView = 'topic';
+
+  showView('topic');
+  document.getElementById('topic-mod-name').textContent = `${mod.icon} ${t(mod.title)}`;
+  document.getElementById('topic-title-crumb').textContent = t(tp.title);
+  document.getElementById('topic-main-title').textContent = t(tp.title);
+
+  const isDone = completedTopics.includes(id);
+  const btn = document.getElementById('complete-btn');
+  btn.textContent = isDone ? '✓ Completed' : 'Mark Complete';
+  btn.classList.toggle('done', isDone);
+
+  // Update sidebar active state
+  document.querySelectorAll('.nav-topic-btn').forEach(b => b.classList.remove('active'));
+  const allIds = allTopicIds();
+  document.querySelectorAll('.nav-topic-btn').forEach((b, i) => {
+    if (allIds[i] === id) b.classList.add('active');
+  });
+
+  // Build topic content
+  const content = document.getElementById('topic-content');
+  content.innerHTML = '';
+
+  // Theory section
+  content.appendChild(buildSection('📖 Theory', 'theory', 'badge-theory', `
+    <div class="theory-body">${t(tp.theory)}</div>
+  `, true));
+
+  // Code sections
+  if (tp.code && tp.code.length) {
+    tp.code.forEach((block, i) => {
+      content.appendChild(buildSection(`💻 Code: ${block.title}`, `code-${i}`, 'badge-code', buildCodeBlock(block, i), i === 0));
+    });
+  }
+
+  // Exercises
+  if (tp.exercises && tp.exercises.length) {
+    content.appendChild(buildSection('✏️ Exercises', 'exercises', 'badge-exercise', buildExercises(tp.exercises)));
+  }
+
+  // Interview Questions
+  if (tp.interview && tp.interview.length) {
+    content.appendChild(buildSection('🎙️ Interview Questions', 'interview', 'badge-interview', buildInterview(tp.interview)));
+  }
+
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Close sidebar on mobile after navigation
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+function navigateTopic(dir) {
+  const ids = allTopicIds();
+  const idx = ids.indexOf(currentTopicId);
+  const next = ids[idx + dir];
+  if (next) showTopic(next);
+  else showToast(dir === 1 ? '🎉 You reached the end!' : '🏁 Already at the beginning!');
+}
+
+function buildSection(title, id, badgeClass, innerHtml, open = false) {
+  const section = document.createElement('div');
+  section.className = 'section-card';
+  section.innerHTML = `
+    <div class="section-header" onclick="toggleSection('body-${id}', this)">
+      <div class="section-header-left">
+        <span class="section-badge ${badgeClass}">${title.split(' ')[0]}</span>
+        <span class="section-title">${title.substring(title.indexOf(' ')+1)}</span>
+      </div>
+      <span class="section-toggle ${open ? 'open' : ''}">▾</span>
+    </div>
+    <div class="section-body ${open ? '' : 'collapsed'}" id="body-${id}">${innerHtml}</div>
+  `;
+  return section;
+}
+
+function toggleSection(id, header) {
+  const body = document.getElementById(id);
+  const toggle = header.querySelector('.section-toggle');
+  body.classList.toggle('collapsed');
+  toggle.classList.toggle('open', !body.classList.contains('collapsed'));
+}
+
+/* ── Code blocks with syntax highlighting ── */
+function buildCodeBlock(block, idx) {
+  const tsHl = highlight(block.ts);
+  const jsHl = block.js ? highlight(block.js) : null;
+  const hasJs = !!block.js;
+
+  return `
+    <div class="code-block-wrap">
+      <div class="code-block-header">
+        <span class="code-block-title">${block.title}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${hasJs ? `
+            <div class="code-tabs">
+              <button class="code-tab active" onclick="switchCodeTab(${idx},'ts',this)">TypeScript</button>
+              <button class="code-tab" onclick="switchCodeTab(${idx},'js',this)">JavaScript</button>
+            </div>` : ''}
+          <button class="copy-btn" onclick="copyCode(this,'code-ts-${idx}')">Copy</button>
+        </div>
+      </div>
+      <pre id="code-ts-${idx}">${tsHl}</pre>
+      ${hasJs ? `<pre id="code-js-${idx}" style="display:none">${highlight(block.js)}</pre>` : ''}
+    </div>
+  `;
+}
+
+function switchCodeTab(idx, lang, btn) {
+  btn.closest('.code-tabs').querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const tsEl = document.getElementById(`code-ts-${idx}`);
+  const jsEl = document.getElementById(`code-js-${idx}`);
+  if (tsEl) tsEl.style.display = lang === 'ts' ? 'block' : 'none';
+  if (jsEl) jsEl.style.display = lang === 'js' ? 'block' : 'none';
+  // Update copy btn
+  const copyBtn = btn.closest('.code-block-header').querySelector('.copy-btn');
+  copyBtn.setAttribute('onclick', `copyCode(this,'code-${lang}-${idx}')`);
+}
+
+function copyCode(btn, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+/* ── Exercises ── */
+function buildExercises(exercises) {
+  return exercises.map((ex, i) => `
+    <div class="exercise-item">
+      <div class="exercise-q">
+        <span class="exercise-q-num">${i+1}</span>
+        ${t(ex)}
+      </div>
+      <button class="show-solution-btn" onclick="toggleSolution('sol-${i}',this)">👁 Show Solution</button>
+      <div class="solution-block" id="sol-${i}">
+        <div class="solution-label">✓ Solution</div>
+        <pre><code>${escHtml(ex.solution)}</code></pre>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleSolution(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.classList.toggle('visible');
+  btn.textContent = show ? '🙈 Hide Solution' : '👁 Show Solution';
+}
+
+/* ── Interview Q&A ── */
+function buildInterview(qs) {
+  return qs.map((item, i) => `
+    <div class="interview-item">
+      <div class="interview-q" onclick="toggleAnswer('iq-${i}')">
+        <span class="interview-q-badge">Q${i+1}</span>
+        ${t(item.q)}
+      </div>
+      <div class="interview-a" id="iq-${i}">${t(item.a)}</div>
+    </div>
+  `).join('');
+}
+
+function toggleAnswer(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   QUIZ / MCQ
+══════════════════════════════════════════════════════════════════════════ */
+function buildQuiz(items) {
+  quizItems = items || QUIZ_DATA.mcqs;
+  const list = document.getElementById('quiz-list');
+  list.innerHTML = quizItems.map((mcq, i) => buildMCQ(mcq, i)).join('');
+  updateQuizScore();
+}
+
+function buildMCQ(mcq, i) {
+  const options = (LANG === 'hi' && mcq.options.hi ? mcq.options.hi : mcq.options.en);
+  const q = t(mcq.q);
+  const exp = t(mcq.explanation);
+  const answered = quizState.answered[mcq.id];
+  const letters = ['A','B','C','D'];
+
+  return `
+    <div class="mcq-item" id="mcq-${mcq.id}">
+      <div class="mcq-q">
+        <span class="mcq-q-num">${i+1}.</span>
+        ${q}
+        <span class="mcq-level-badge level-${mcq.level}">${mcq.level}</span>
+      </div>
+      <div class="mcq-options">
+        ${options.map((opt, oi) => {
+          let cls = 'mcq-option';
+          if (answered !== undefined) {
+            cls += ' disabled';
+            if (oi === mcq.answer) cls += ' show-correct';
+            if (oi === answered && answered !== mcq.answer) cls += ' selected-wrong';
+            if (oi === answered && answered === mcq.answer) cls += ' selected-correct';
+          }
+          return `
+            <div class="${cls}" onclick="answerMCQ(${mcq.id}, ${oi}, ${mcq.answer})">
+              <div class="option-letter">${letters[oi]}</div>
+              <div>${opt}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="mcq-explanation ${answered !== undefined ? 'visible' : ''}" id="exp-${mcq.id}">
+        💡 ${exp}
+      </div>
+    </div>
+  `;
+}
+
+function answerMCQ(id, chosen, correct) {
+  if (quizState.answered[id] !== undefined) return;
+  quizState.answered[id] = chosen;
+  const isCorrect = chosen === correct;
+  if (isCorrect) quizState.correct++;
+  else quizState.wrong++;
+  localStorage.setItem('ts_quiz', JSON.stringify(quizState));
+  // Re-render just this MCQ
+  const mcq = QUIZ_DATA.mcqs.find(m => m.id === id);
+  const idx = quizItems.indexOf(mcq);
+  const el = document.getElementById(`mcq-${id}`);
+  el.outerHTML = buildMCQ(mcq, idx);
+  updateQuizScore();
+  showToast(isCorrect ? '✅ Correct!' : '❌ Incorrect — check explanation.');
+}
+
+function updateQuizScore() {
+  const answered = Object.keys(quizState.answered).length;
+  const total = quizItems.length;
+  document.getElementById('qs-correct').textContent = quizState.correct;
+  document.getElementById('qs-wrong').textContent = quizState.wrong;
+  document.getElementById('qs-total').textContent = answered;
+  document.getElementById('qs-pct').textContent = answered ? `${Math.round(quizState.correct/answered*100)}%` : '—';
+  document.getElementById('quiz-progress-fill').style.width = total ? `${answered/total*100}%` : '0%';
+  document.getElementById('quiz-progress-label').textContent = `${answered} of ${total}`;
+  document.getElementById('stat-quiz').textContent = answered ? `${Math.round(quizState.correct/answered*100)}%` : '0%';
+}
+
+function filterQuiz(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.quiz-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  let items = QUIZ_DATA.mcqs;
+  if (filter === 'beginner' || filter === 'intermediate' || filter === 'advanced') {
+    items = items.filter(m => m.level === filter);
+  } else if (typeof filter === 'number') {
+    items = items.filter(m => m.module === filter);
+  }
+  buildQuiz(items);
+}
+
+function resetQuiz() {
+  if (!confirm('Reset all quiz progress?')) return;
+  quizState = { correct: 0, wrong: 0, answered: {} };
+  localStorage.setItem('ts_quiz', JSON.stringify(quizState));
+  buildQuiz(quizItems);
+  showToast('Quiz reset!');
+}
+
+function shuffleQuiz() {
+  quizItems = [...quizItems].sort(() => Math.random() - 0.5);
+  buildQuiz(quizItems);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PLAYGROUND
+══════════════════════════════════════════════════════════════════════════ */
+const SNIPPETS = {
+  greet: `// Hello TypeScript!
+const greet = (name: string): string => {
+  return \`Hello, \${name}!\`;
+};
+
+const message: string = greet("TypeScript");
+console.log(message);
+
+// Arrow function with type inference
+const double = (n: number) => n * 2;
+console.log(double(21));`,
+
+  interface: `// Interfaces & Types
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role?: "admin" | "user";
+}
+
+function displayUser(user: User): void {
+  console.log(\`[\${user.id}] \${user.name} <\${user.email}>\`);
+  if (user.role) console.log(\`Role: \${user.role}\`);
+}
+
+const admin: User = {
+  id: 1,
+  name: "Priya Sharma",
+  email: "priya@example.com",
+  role: "admin"
+};
+
+displayUser(admin);`,
+
+  generic: `// Generic Functions
+function identity<T>(value: T): T {
+  return value;
+}
+
+function firstItem<T>(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+function zip<A, B>(as: A[], bs: B[]): [A, B][] {
+  return as.map((a, i) => [a, bs[i]]);
+}
+
+console.log(identity("hello"));
+console.log(identity(42));
+console.log(firstItem([10, 20, 30]));
+console.log(zip(["a","b","c"], [1,2,3]));`,
+
+  class: `// Class & OOP
+class Animal {
+  constructor(protected name: string) {}
+  speak(): string {
+    return \`\${this.name} makes a sound.\`;
+  }
+}
+
+class Dog extends Animal {
+  constructor(name: string, private breed: string) {
+    super(name);
+  }
+  speak(): string {
+    return \`\${this.name} barks! Breed: \${this.breed}\`;
+  }
+}
+
+const dog = new Dog("Buddy", "Labrador");
+console.log(dog.speak());
+
+// Readonly properties
+class Circle {
+  readonly PI = 3.14159;
+  constructor(public radius: number) {}
+  area(): number { return this.PI * this.radius ** 2; }
+}
+
+const c = new Circle(5);
+console.log(c.area().toFixed(2));`,
+
+  tuple: `// Tuples
+type Point = [x: number, y: number];
+type RGB = [r: number, g: number, b: number];
+
+function distance(p1: Point, p2: Point): number {
+  return Math.sqrt((p2[0]-p1[0])**2 + (p2[1]-p1[1])**2);
+}
+
+const origin: Point = [0, 0];
+const pt: Point = [3, 4];
+console.log("Distance:", distance(origin, pt)); // 5
+
+// Destructuring tuples
+const [r, g, b]: RGB = [255, 128, 0];
+console.log(\`RGB: rgb(\${r}, \${g}, \${b})\`);
+
+// Function returning tuple (useState pattern)
+function useCounter(init: number): [number, () => void, () => void] {
+  let count = init;
+  return [count, () => count++, () => count--];
+}
+const [count] = useCounter(10);
+console.log("Count:", count);`,
+
+  narrowing: `// Type Narrowing
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function divide(a: number, b: number): Result<number> {
+  if (b === 0) return { ok: false, error: "Division by zero" };
+  return { ok: true, value: a / b };
+}
+
+const r1 = divide(10, 2);
+const r2 = divide(5, 0);
+
+function display(r: Result<number>): string {
+  if (r.ok) return \`Result: \${r.value}\`;
+  return \`Error: \${r.error}\`;
+}
+
+console.log(display(r1)); // Result: 5
+console.log(display(r2)); // Error: Division by zero
+
+// typeof narrowing
+function processVal(val: string | number | boolean): string {
+  if (typeof val === "string")  return val.toUpperCase();
+  if (typeof val === "number")  return val.toFixed(2);
+  return val ? "TRUE" : "FALSE";
+}
+
+console.log(processVal("hello"));
+console.log(processVal(3.14));
+console.log(processVal(false));`
+};
+
+function loadSnippet(key) {
+  if (!key) return;
+  document.getElementById('playground-input').value = SNIPPETS[key] || '';
+  document.getElementById('playground-output').innerHTML = 'Click ▶ Run to see output…';
+  document.getElementById('snippet-select').value = '';
+}
+
+function runPlayground() {
+  const code = document.getElementById('playground-input').value;
+  const out = document.getElementById('playground-output');
+  out.innerHTML = '';
+
+  // Strip TypeScript type annotations (basic simulation)
+  let jsCode = code
+    .replace(/:\s*(string|number|boolean|void|any|unknown|never|null|undefined|object|symbol|bigint)\b(\[\])?/g, '')
+    .replace(/:\s*\w+(\[\])?(\s*\|[^=\n,)]+)*/g, '')
+    .replace(/<[A-Z]\w*>/g, '')
+    .replace(/interface\s+\w+\s*\{[^}]*\}/gs, '')
+    .replace(/type\s+\w+\s*=\s*[^;]+;/g, '')
+    .replace(/readonly\s+/g, '')
+    .replace(/^(public|private|protected)\s+/gm, '');
+
+  const logs = [];
+  const origLog = console.log;
+  const origErr = console.error;
+  console.log = (...args) => logs.push({ type:'ok', msg: args.map(a => typeof a === 'object' ? JSON.stringify(a,null,2) : String(a)).join(' ') });
+  console.error = (...args) => logs.push({ type:'err', msg: args.join(' ') });
+
+  try {
+    // eslint-disable-next-line no-new-func
+    new Function(jsCode)();
+    logs.forEach(({ type, msg }) => {
+      const span = document.createElement('div');
+      span.className = type === 'err' ? 'out-err' : 'out-ok';
+      span.textContent = msg;
+      out.appendChild(span);
+    });
+    if (!logs.length) out.innerHTML = '<div style="color:var(--text-2)">// No output</div>';
+  } catch(e) {
+    const span = document.createElement('div');
+    span.className = 'out-err';
+    span.textContent = `❌ ${e.message}`;
+    out.appendChild(span);
+  } finally {
+    console.log = origLog;
+    console.error = origErr;
+  }
+}
+
+function clearPlayground() {
+  document.getElementById('playground-input').value = '';
+  document.getElementById('playground-output').innerHTML = 'Click ▶ Run to see output…';
+}
+
+function copyPlayground() {
+  const code = document.getElementById('playground-input').value;
+  navigator.clipboard.writeText(code).then(() => showToast('📋 Code copied!'));
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ROADMAP
+══════════════════════════════════════════════════════════════════════════ */
+const ROADMAP = [
+  {
+    level: 'beginner', label: 'Beginner',
+    title: 'TypeScript Foundations',
+    desc: 'Get comfortable with the basics. You can write typed code and understand why TypeScript exists.',
+    skills: ['string','number','boolean','let/const','functions','arrays','tuples','tsconfig.json'],
+    projects: ['Simple Calculator', 'Greet Function Library', 'Typed Todo List'],
+    checks: ['Can annotate variable types','Can write typed functions','Understands compile vs runtime']
+  },
+  {
+    level: 'intermediate', label: 'Intermediate',
+    title: 'Interfaces, Classes & OOP',
+    desc: 'Model real-world entities. Work with complex types and object-oriented patterns.',
+    skills: ['interfaces','type aliases','union types','intersection types','classes','generics','enums'],
+    projects: ['Employee System', 'Banking App', 'API Type Models'],
+    checks: ['Can design interfaces','Understands generics','Uses class inheritance correctly']
+  },
+  {
+    level: 'advanced', label: 'Advanced',
+    title: 'Advanced Types & Patterns',
+    desc: 'Master TypeScript\'s type system. Write type-level utilities and complex patterns.',
+    skills: ['mapped types','conditional types','utility types','decorators','declaration files','type guards'],
+    projects: ['Custom Utility Types', 'Generic HTTP Client', 'Typed State Machine'],
+    checks: ['Writes custom utility types','Understands type distribution','Uses decorators correctly']
+  },
+  {
+    level: 'expert', label: 'Expert',
+    title: 'TypeScript Ecosystem',
+    desc: 'Integrate TypeScript with frameworks and tooling. Lead TypeScript adoption.',
+    skills: ['React + TS','Node.js + TS','Redux Toolkit','Next.js','Vitest/Jest','ESLint','Module augmentation'],
+    projects: ['Full-stack App', 'Component Library', 'Custom Transformer'],
+    checks: ['Configures monorepos','Writes .d.ts files','Mentors others']
+  },
+  {
+    level: 'enterprise', label: 'Enterprise',
+    title: 'Enterprise TypeScript Developer',
+    desc: 'Architect large-scale TypeScript systems. Define team conventions and tooling.',
+    skills: ['Monorepo setup','Performance optimization','Custom ESLint rules','CI/CD typing','Architecture decisions'],
+    projects: ['Design System', 'Internal SDK', 'TypeScript RFC'],
+    checks: ['Defines tsconfig strategy','Maintains type budget','Drives migration plans']
+  }
+];
+
+function buildRoadmap() {
+  const path = document.getElementById('roadmap-path');
+  ROADMAP.forEach((node, i) => {
+    const div = document.createElement('div');
+    div.className = `roadmap-node ${node.level}`;
+    div.innerHTML = `
+      <div class="roadmap-level" style="color:var(--${node.level==='beginner'?'accent':node.level==='intermediate'?'ts-blue':node.level==='advanced'?'violet-light':node.level==='expert'?'accent-warn':'accent-err'})">${node.label}</div>
+      <div class="roadmap-title">${node.title}</div>
+      <p style="color:var(--text-1);font-size:0.875rem;margin:0 0 10px">${node.desc}</p>
+      <div class="roadmap-skills">${node.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-size:0.82rem;color:var(--text-1);font-weight:600">📋 Interview Checklist</summary>
+        <ul style="margin-top:8px;font-size:0.82rem;color:var(--text-1)">${node.checks.map(c => `<li>☐ ${c}</li>`).join('')}</ul>
+      </details>
+      <details style="margin-top:8px">
+        <summary style="cursor:pointer;font-size:0.82rem;color:var(--text-1);font-weight:600">🛠 Recommended Projects</summary>
+        <ul style="margin-top:8px;font-size:0.82rem;color:var(--text-1)">${node.projects.map(p => `<li>→ ${p}</li>`).join('')}</ul>
+      </details>
+    `;
+    path.appendChild(div);
+    if (i < ROADMAP.length - 1) {
+      const arrow = document.createElement('div');
+      arrow.className = 'roadmap-arrow';
+      path.appendChild(arrow);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   STATS VIEW
+══════════════════════════════════════════════════════════════════════════ */
+function buildStatsView() {
+  const total = CONTENT.modules.reduce((s, m) => s + m.topics.length, 0);
+  const done = completedTopics.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const answered = Object.keys(quizState.answered).length;
+  const accuracy = answered ? Math.round(quizState.correct / answered * 100) : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="big-stat"><div class="big-stat-val">${pct}%</div><div class="big-stat-label">Overall Progress</div></div>
+    <div class="big-stat"><div class="big-stat-val">${done}/${total}</div><div class="big-stat-label">Topics Completed</div></div>
+    <div class="big-stat"><div class="big-stat-val">${accuracy}%</div><div class="big-stat-label">Quiz Accuracy</div></div>
+    <div class="big-stat"><div class="big-stat-val">${answered}</div><div class="big-stat-label">MCQs Answered</div></div>
+    <div class="big-stat"><div class="big-stat-val">${quizState.correct}</div><div class="big-stat-label">Correct Answers</div></div>
+    <div class="big-stat"><div class="big-stat-val">${CONTENT.modules.length}</div><div class="big-stat-label">Modules Available</div></div>
+  `;
+
+  const list = document.getElementById('topic-completion-list');
+  list.innerHTML = CONTENT.modules.map(mod => `
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span>${mod.icon}</span>
+        <span style="font-weight:600;font-size:0.9rem">${t(mod.title)}</span>
+        <span style="color:var(--text-2);font-size:0.8rem;margin-left:auto">${mod.topics.filter(tp=>completedTopics.includes(tp.id)).length}/${mod.topics.length}</span>
+      </div>
+      ${mod.topics.map(tp => `
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+          <span style="color:${completedTopics.includes(tp.id)?'var(--accent)':'var(--border)'};font-size:1rem">${completedTopics.includes(tp.id)?'✓':'○'}</span>
+          <span style="cursor:pointer;color:var(--text-1)" onclick="showTopic('${tp.id}')">${t(tp.title)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  updateProgress();
+  buildHomeGrid();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════════════════════════════════════ */
+function handleSearch(query) {
+  const q = query.toLowerCase().trim();
+  const results = document.getElementById('search-results');
+  if (!q) { results.classList.remove('visible'); return; }
+
+  const matches = [];
+  CONTENT.modules.forEach(mod => {
+    mod.topics.forEach(tp => {
+      const title = t(tp.title).toLowerCase();
+      const theory = t(tp.theory).replace(/<[^>]+>/g,'').toLowerCase();
+      if (title.includes(q) || theory.includes(q)) {
+        matches.push({ mod, tp });
+      }
+    });
+  });
+
+  if (!matches.length) {
+    results.innerHTML = `<div class="search-result-item" style="color:var(--text-2)">No results found</div>`;
+  } else {
+    results.innerHTML = matches.slice(0, 8).map(({ mod, tp }) => `
+      <div class="search-result-item" onclick="showTopic('${tp.id}');hideSearchDropdown();document.getElementById('search-input').value=''">
+        <div style="font-weight:500">${t(tp.title)}</div>
+        <div class="result-module">${mod.icon} ${t(mod.title)}</div>
+      </div>
+    `).join('');
+  }
+  results.classList.add('visible');
+}
+
+function showSearchDropdown() {
+  if (document.getElementById('search-input').value) handleSearch(document.getElementById('search-input').value);
+}
+function hideSearchDropdown() {
+  document.getElementById('search-results').classList.remove('visible');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SYNTAX HIGHLIGHTING
+══════════════════════════════════════════════════════════════════════════ */
+function highlight(code) {
+  if (!code) return '';
+  let html = escHtml(code);
+
+  // Comments first (to not process their contents)
+  html = html.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+  html = html.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cm">$1</span>');
+  html = html.replace(/(#[^\n]*)/g, '<span class="cm">$1</span>');
+
+  // Strings
+  html = html.replace(/(`[^`]*`)/g, '<span class="str">$1</span>');
+  html = html.replace(/(&quot;[^&]*&quot;)/g, '<span class="str">$1</span>');
+  html = html.replace(/(&#39;[^&#]*&#39;)/g, '<span class="str">$1</span>');
+
+  // Keywords
+  const kws = 'const|let|var|function|return|if|else|for|while|do|switch|case|break|default|new|class|extends|implements|import|export|from|type|interface|enum|abstract|readonly|private|public|protected|static|async|await|try|catch|finally|throw|typeof|instanceof|keyof|in|of|null|undefined|true|false|void|never|this|super';
+  html = html.replace(new RegExp(`\\b(${kws})\\b(?![^<]*>)`, 'g'), '<span class="kw">$1</span>');
+
+  // Built-in types
+  const types = 'string|number|boolean|any|unknown|object|symbol|bigint|Array|Promise|Record|Partial|Required|Pick|Omit|Readonly|Map|Set|Date|Error|Function|HTMLElement|Event';
+  html = html.replace(new RegExp(`\\b(${types})\\b(?![^<]*>)`, 'g'), '<span class="ty">$1</span>');
+
+  // Numbers
+  html = html.replace(/\b(\d+n?\.?\d*)\b(?![^<]*>)/g, '<span class="num">$1</span>');
+
+  // Inline comment markers
+  html = html.replace(/(✅[^\n<]*)/g, '<span class="ok">$1</span>');
+  html = html.replace(/(❌[^\n<]*)/g, '<span class="err">$1</span>');
+  html = html.replace(/(💥[^\n<]*)/g, '<span class="err">$1</span>');
+
+  return html;
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
